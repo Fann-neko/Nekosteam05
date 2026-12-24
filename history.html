@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Riwayat — NekoSteam</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap');
+
+:root{
+  --bg-0:#0a0616;
+  --bg-1:#120a24;
+  --pink:#ff2e9a;
+  --pink-dim:#ff2e9a55;
+  --cyan:#22e5ff;
+  --cyan-dim:#22e5ff55;
+  --violet:#7b3fe4;
+  --ink:#f1ecff;
+  --ink-dim:#b7aed6;
+  --card:#160c2b;
+  --card-line:#2c1c4a;
+  --radius:16px;
+  --font-display:'Baloo 2', system-ui, sans-serif;
+  --font-body:'Inter', system-ui, sans-serif;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg-0);
+  color:var(--ink);
+  font-family:var(--font-body);
+  min-height:100vh;
+  overflow-x:hidden;
+  position:relative;
+}
+
+/* ---------- Fog / ambient background ---------- */
+.fog-layer{
+  position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;
+}
+.fog-blob{
+  position:absolute; border-radius:50%; filter:blur(80px); opacity:.35;
+  animation:drift 22s ease-in-out infinite alternate;
+}
+.fog-blob.b1{ width:420px; height:420px; background:var(--pink); top:-10%; left:-8%; }
+.fog-blob.b2{ width:380px; height:380px; background:var(--cyan); bottom:-12%; right:-6%; animation-duration:26s; }
+.fog-blob.b3{ width:300px; height:300px; background:var(--violet); top:40%; left:60%; animation-duration:30s; }
+@keyframes drift{
+  0%{ transform:translate(0,0) scale(1); }
+  100%{ transform:translate(40px,60px) scale(1.15); }
+}
+
+/* ---------- Layout helpers ---------- */
+.app-shell{ position:relative; z-index:1; min-height:100vh; display:flex; flex-direction:column; }
+.container{ width:100%; max-width:1180px; margin:0 auto; padding:0 20px; }
+
+h1,h2,h3,.brand{ font-family:var(--font-display); }
+
+.glow-text{
+  text-shadow:0 0 8px var(--pink-dim), 0 0 20px var(--pink-dim);
+}
+
+/* ---------- Buttons ---------- */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  padding:12px 22px; border-radius:999px; border:1px solid var(--card-line);
+  background:var(--card); color:var(--ink); font-weight:600; cursor:pointer;
+  font-family:var(--font-body); font-size:.95rem; transition:.2s ease;
+  text-decoration:none;
+}
+.btn:hover{ transform:translateY(-2px); }
+.btn-primary{
+  background:linear-gradient(135deg,var(--pink),var(--violet));
+  border:none; box-shadow:0 0 18px var(--pink-dim);
+}
+.btn-primary:hover{ box-shadow:0 0 28px var(--pink); }
+.btn-outline{ background:transparent; border:1px solid var(--cyan-dim); color:var(--cyan); }
+.btn-outline:hover{ box-shadow:0 0 16px var(--cyan-dim); }
+.btn-google{
+  background:#fff; color:#1f1f1f; border:none; font-weight:700;
+}
+.btn-google img{ width:20px; height:20px; }
+
+/* ---------- Top nav (desktop) ---------- */
+.topbar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 0;
+}
+.topbar .brand{ font-size:1.4rem; font-weight:800; color:var(--ink); }
+.topbar .brand span{ color:var(--pink); }
+.topbar nav{ display:flex; gap:28px; }
+.topbar nav a{
+  color:var(--ink-dim); text-decoration:none; font-weight:600; font-size:.92rem;
+  padding:6px 2px; border-bottom:2px solid transparent; transition:.2s;
+}
+.topbar nav a.active, .topbar nav a:hover{ color:var(--ink); border-color:var(--pink); }
+
+/* ---------- Bottom nav (mobile) ---------- */
+.bottom-nav{
+  position:fixed; bottom:0; left:0; right:0; z-index:20;
+  background:rgba(10,6,22,.92); backdrop-filter:blur(10px);
+  border-top:1px solid var(--card-line);
+  display:flex; justify-content:space-around; padding:10px 4px 14px;
+}
+.bottom-nav a{
+  color:var(--ink-dim); text-decoration:none; font-size:.66rem; font-weight:600;
+  display:flex; flex-direction:column; align-items:center; gap:4px; flex:1; text-align:center;
+}
+.bottom-nav a.active{ color:var(--pink); }
+.bottom-nav svg{ width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.8; }
+.bottom-nav a[href="new-update.html"] svg{ fill:currentColor; stroke:none; }
+
+/* ---------- Floating chat button ---------- */
+.chat-fab{
+  position:fixed; right:18px; bottom:88px; z-index:25;
+  width:54px; height:54px; border-radius:50%;
+  background:linear-gradient(135deg,var(--pink),var(--violet));
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 4px 18px var(--pink-dim); text-decoration:none; color:#fff;
+}
+.chat-fab svg{ width:24px; height:24px; stroke:#fff; fill:none; stroke-width:2; }
+@media(min-width:900px){ .chat-fab{ bottom:26px; } }
+
+main{ flex:1; padding-bottom:90px; }
+
+/* ---------- Section headers ---------- */
+.section{ margin:34px 0; }
+.section-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.section-head h2{ font-size:1.15rem; margin:0; }
+.section-head .see-all{ font-size:.82rem; color:var(--cyan); text-decoration:none; font-weight:600; }
+.badge-live{
+  display:inline-flex; align-items:center; gap:6px; font-size:.68rem; font-weight:700;
+  color:#ff5f8f; background:#ff2e9a22; border:1px solid var(--pink-dim);
+  padding:3px 10px; border-radius:999px; margin-left:10px; vertical-align:middle;
+}
+.badge-live .dot{ width:6px; height:6px; border-radius:50%; background:#ff5f8f; animation:pulse 1.4s infinite; }
+@keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:.3;} }
+
+/* ---------- Carousel (hero banner) ---------- */
+.hero-carousel{ position:relative; border-radius:20px; overflow:hidden; height:260px; margin-top:10px;
+  border:1px solid var(--card-line); }
+.hero-slide{
+  position:absolute; inset:0; display:flex; align-items:flex-end; padding:26px;
+  opacity:0; transition:opacity .6s ease; background-size:cover; background-position:center;
+}
+.hero-slide::before{
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(0deg, rgba(10,6,22,.95), rgba(10,6,22,.15));
+}
+.hero-slide.active{ opacity:1; }
+.hero-slide .hero-info{ position:relative; z-index:1; }
+.hero-slide .hero-genre{ color:var(--cyan); font-size:.75rem; font-weight:700; letter-spacing:.06em; }
+.hero-slide h2{ margin:4px 0; font-size:1.5rem; }
+.hero-slide p{ margin:0 0 12px; color:var(--ink-dim); font-size:.85rem; max-width:70%; }
+.hero-dots{ position:absolute; bottom:14px; right:20px; z-index:2; display:flex; gap:6px; }
+.hero-dots span{ width:7px; height:7px; border-radius:50%; background:#ffffff44; cursor:pointer; }
+.hero-dots span.active{ background:var(--pink); box-shadow:0 0 8px var(--pink); }
+
+/* ---------- Anime grid & cards ---------- */
+.anime-row{ display:flex; gap:14px; overflow-x:auto; padding-bottom:8px; scrollbar-width:none; }
+.anime-row::-webkit-scrollbar{ display:none; }
+.anime-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:16px; }
+
+.anime-card{
+  flex:0 0 140px; background:var(--card); border:1px solid var(--card-line); border-radius:14px;
+  overflow:hidden; text-decoration:none; color:var(--ink); transition:.2s ease; position:relative;
+}
+.anime-card:hover{ transform:translateY(-4px); box-shadow:0 8px 24px #00000060,0 0 0 1px var(--pink-dim); }
+.anime-cover{
+  height:190px; display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-display); font-weight:700; font-size:1rem; text-align:center; padding:10px;
+  color:#fff; position:relative;
+}
+.anime-cover .ep-badge{
+  position:absolute; top:8px; right:8px; background:#000000aa; font-size:.62rem; font-weight:700;
+  padding:3px 7px; border-radius:6px; font-family:var(--font-body);
+}
+.anime-cover .new-badge{
+  position:absolute; top:8px; left:8px; background:var(--pink); font-size:.6rem; font-weight:800;
+  padding:3px 7px; border-radius:6px; font-family:var(--font-body); letter-spacing:.04em;
+}
+.anime-meta{ padding:9px 10px 11px; }
+.anime-meta .title{ font-size:.82rem; font-weight:700; line-height:1.25; margin:0 0 4px;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.anime-meta .genres{ font-size:.66rem; color:var(--ink-dim); }
+
+/* ---------- Genre chips ---------- */
+.genre-chips{ display:flex; flex-wrap:wrap; gap:10px; }
+.genre-chip{
+  border:1px solid var(--card-line); color:var(--ink-dim); font-size:.78rem; font-weight:600;
+  padding:8px 16px; border-radius:999px; background:var(--card); cursor:pointer; transition:.2s;
+}
+.genre-chip:hover{ border-color:var(--cyan); color:var(--cyan); }
+
+/* ---------- Forms ---------- */
+.auth-card{
+  max-width:400px; margin:0 auto; background:var(--card); border:1px solid var(--card-line);
+  border-radius:20px; padding:32px 28px; text-align:center; box-shadow:0 0 40px #00000055;
+}
+
+/* ---------- Utility ---------- */
+.center-screen{ min-height:100vh; display:flex; align-items:center; justify-content:center; flex-direction:column; }
+.text-dim{ color:var(--ink-dim); }
+.mt-8{ margin-top:8px;} .mt-16{margin-top:16px;} .mt-24{margin-top:24px;}
+@media(min-width:900px){ .bottom-nav{ display:none; } main{ padding-bottom:20px; } }
+@media(max-width:899px){ .topbar nav{ display:none; } }
+
+</style>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script>
+// ============================================================
+// NEKOSTEAM — AUTH & CLOUD DATA
+// Login HANYA lewat Google (Firebase Authentication).
+// Data akun (level, exp, riwayat, rating, komentar, foto profil,
+// banner) disimpan di Cloud Firestore terikat ke uid akun Google —
+// BUKAN localStorage — supaya sinkron di semua perangkat yang
+// login dengan akun yang sama.
+//
+// Halaman yang memanggil fungsi cloud di bawah WAJIB memuat 3 script ini
+// sebelum auth.js:
+//   firebase-app-compat.js
+//   firebase-auth-compat.js
+//   firebase-firestore-compat.js
+// ============================================================
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAshV6IiDJHG3OKghcoB17lF0bq405dWKQ",
+  authDomain: "nekosteam-v2.firebaseapp.com",
+  projectId: "nekosteam-v2",
+  storageBucket: "nekosteam-v2.firebasestorage.app",
+  messagingSenderId: "688598759417",
+  appId: "1:688598759417:web:96d3786e337d26b29daf28",
+  measurementId: "G-K6HMTCL7C9"
+};
+
+// ---------- storage helper (cache lokal untuk instant-paint + fallback offline) ----------
+const memStore = {};
+const ns = {
+  get(key){
+    try{ const v = localStorage.getItem("neko_"+key); return v ? JSON.parse(v) : null; }
+    catch(e){ return memStore[key] ?? null; }
+  },
+  set(key, val){
+    try{ localStorage.setItem("neko_"+key, JSON.stringify(val)); }
+    catch(e){ memStore[key] = val; }
+  },
+  remove(key){
+    try{ localStorage.removeItem("neko_"+key); } catch(e){ delete memStore[key]; }
+  }
+};
+
+// ---------- Firebase init (lazy, hanya jika SDK tersedia) ----------
+let fbApp, fbAuth, fbDb;
+function initFirebase(){
+  if (typeof firebase === "undefined") return false;
+  if (!fbApp){
+    fbApp = firebase.initializeApp(firebaseConfig);
+    fbAuth = firebase.auth();
+    if (typeof firebase.analytics === "function"){
+      try { firebase.analytics(); } catch(e){ /* analytics opsional, abaikan jika gagal */ }
+    }
+  }
+  return true;
+}
+
+// Inisialisasi Firestore (untuk data akun & live chat). Butuh script
+// firebase-firestore-compat.js dimuat di halaman yang memanggil ini.
+function initFirestore(){
+  if (!initFirebase()) return null;
+  if (typeof firebase.firestore !== "function") return null;
+  if (!fbDb) fbDb = firebase.firestore();
+  return fbDb;
+}
+
+// currentUser() membaca CACHE LOKAL (untuk render instan tanpa nunggu network).
+// Setelah halaman render, panggil syncUserFromCloud() untuk ambil data terbaru.
+function currentUser(){
+  return ns.get("user");
+}
+
+function isLoggedIn(){
+  return !!currentUser();
+}
+
+// Pastikan dokumen user ada di Firestore (users/{uid}). Kalau baru pertama
+// kali login, buat dengan nilai default. Kalau sudah ada, refresh nama/foto
+// Google-nya saja (data progres tidak disentuh).
+async function ensureUserDoc(uid, basic){
+  const db = initFirestore();
+  const defaults = {
+    uid, name: basic.name, email: basic.email, photo: basic.photo,
+    level: 1, exp: 0, joined: new Date().toISOString(),
+    history: {}, ratings: {}, customAvatar: null, customBanner: null
+  };
+  if (!db){
+    // Firestore belum aktif -> tetap jalan pakai cache lokal saja (mode darurat)
+    const existing = ns.get("user") || {};
+    const merged = { ...defaults, ...existing, ...basic, uid };
+    ns.set("user", merged);
+    return merged;
+  }
+  const ref = db.collection("users").doc(uid);
+  const snap = await ref.get();
+  let data;
+  if (!snap.exists){
+    await ref.set(defaults);
+    data = defaults;
+  } else {
+    await ref.update({ name: basic.name, email: basic.email, photo: basic.photo });
+    data = { ...defaults, ...snap.data(), name: basic.name, email: basic.email, photo: basic.photo, uid };
+  }
+  ns.set("user", data);
+  return data;
+}
+
+// Ambil ulang data user dari Firestore (dipanggil tiap buka halaman yang
+// menampilkan progres, supaya data dari perangkat lain ikut ke-refresh).
+async function syncUserFromCloud(){
+  const cached = currentUser();
+  if (!cached) return null;
+  const db = initFirestore();
+  if (!db) return cached;
+  try{
+    const snap = await db.collection("users").doc(cached.uid).get();
+    if (snap.exists){
+      const fresh = { ...cached, ...snap.data(), uid: cached.uid };
+      ns.set("user", fresh);
+      return fresh;
+    }
+  } catch(e){ console.warn("Gagal sync dari cloud:", e); }
+  return cached;
+}
+
+// Update sebagian data user (misal: ganti nama, foto, banner) -> Firestore + cache lokal
+async function cloudUpdateUser(patch){
+  const cached = currentUser();
+  if (!cached) return null;
+  const merged = { ...cached, ...patch };
+  ns.set("user", merged);
+  const db = initFirestore();
+  if (db){
+    try{ await db.collection("users").doc(cached.uid).update(patch); }
+    catch(e){ console.warn("Gagal simpan ke cloud:", e); }
+  }
+  return merged;
+}
+
+// Panggil ini dari tombol "Masuk dengan Google"
+// Coba popup dulu (lebih cepat & tidak tergantung penyimpanan lintas-domain),
+// kalau gagal/diblokir baru fallback ke redirect.
+function signInWithGoogle(onSuccess, onError){
+  if (!initFirebase()){
+    onError && onError("Firebase SDK belum dimuat. Tambahkan script Firebase di halaman ini.");
+    return;
+  }
+  const provider = new firebase.auth.GoogleAuthProvider();
+  fbAuth.signInWithPopup(provider)
+    .then(async result => {
+      const u = result.user;
+      const profile = await ensureUserDoc(u.uid, { name: u.displayName || "Penonton Baru", email: u.email, photo: u.photoURL || "" });
+      onSuccess && onSuccess(profile);
+    })
+    .catch(err => {
+      // Popup diblokir/gagal (umum di browser mobile) -> coba redirect sebagai cadangan
+      if (err && (err.code === "auth/popup-blocked" || err.code === "auth/cancelled-popup-request" || err.code === "auth/popup-closed-by-user" || err.code === "auth/operation-not-supported-in-this-environment")){
+        fbAuth.signInWithRedirect(provider).catch(err2 => {
+          onError && onError(err2.message || "Gagal memulai login dengan Google.");
+        });
+        return;
+      }
+      onError && onError(err.message || "Gagal masuk dengan Google.");
+    });
+}
+
+// Panggil ini di halaman login saat halaman baru dimuat, untuk menangkap
+// hasil setelah pengguna kembali dari layar login Google.
+function checkGoogleRedirectResult(onSuccess, onError, onNoResult){
+  if (!initFirebase()){
+    onNoResult && onNoResult();
+    return;
+  }
+  fbAuth.getRedirectResult()
+    .then(async result => {
+      if (!result || !result.user){
+        onNoResult && onNoResult();
+        return;
+      }
+      const u = result.user;
+      const profile = await ensureUserDoc(u.uid, { name: u.displayName || "Penonton Baru", email: u.email, photo: u.photoURL || "" });
+      onSuccess && onSuccess(profile);
+    })
+    .catch(err => {
+      onError && onError(err.message || "Gagal masuk dengan Google.");
+    });
+}
+
+function signOutUser(){
+  if (initFirebase()) { fbAuth.signOut().catch(()=>{}); }
+  ns.remove("user");
+}
+
+// Tandai 1 episode selesai ditonton -> update exp/level + riwayat di Firestore
+async function markEpisodeWatched(animeId, ep, amount = 2){
+  const u = currentUser();
+  if (!u) return null;
+  let { level, exp } = u;
+  exp += amount;
+  while (exp >= level * 20){ exp -= level * 20; level += 1; }
+  const history = { ...(u.history || {}), [animeId]: ep };
+  const patch = { level, exp, history };
+  return await cloudUpdateUser(patch);
+}
+
+// Simpan rating bintang untuk 1 anime
+async function setRating(animeId, stars){
+  const u = currentUser();
+  if (!u) return null;
+  const ratings = { ...(u.ratings || {}), [animeId]: stars };
+  return await cloudUpdateUser({ ratings });
+}
+
+// Tambahkan detik nonton NYATA (bukan perkiraan) ke total akun. Dipanggil
+// berkala dari halaman nonton selama video benar-benar sedang diputar.
+async function addWatchSeconds(seconds){
+  if (!seconds || seconds <= 0) return null;
+  const u = currentUser();
+  if (!u) return null;
+  const total = (u.watchSeconds || 0) + seconds;
+  return await cloudUpdateUser({ watchSeconds: total });
+}
+
+// ---------- Sistem Follow (nyata, bukan angka tetap) ----------
+// Disimpan sebagai dokumen terpisah di koleksi "follows" (id: "{followerUid}_{targetUid}")
+// supaya tiap orang cuma perlu izin nulis dokumennya SENDIRI (sesuai Firestore rules),
+// tanpa perlu menyentuh dokumen user lain sama sekali.
+async function followUser(targetUid){
+  const db = initFirestore();
+  const me = currentUser();
+  if (!db || !me || me.uid === targetUid) return false;
+  try{
+    await db.collection("follows").doc(`${me.uid}_${targetUid}`).set({
+      followerUid: me.uid, followingUid: targetUid, ts: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    return true;
+  } catch(e){ console.warn("Gagal follow:", e); return false; }
+}
+async function unfollowUser(targetUid){
+  const db = initFirestore();
+  const me = currentUser();
+  if (!db || !me) return false;
+  try{ await db.collection("follows").doc(`${me.uid}_${targetUid}`).delete(); return true; }
+  catch(e){ console.warn("Gagal unfollow:", e); return false; }
+}
+// Real-time jumlah pengikut sebuah akun. cb dipanggil ulang tiap kali berubah.
+function listenFollowerCount(uid, cb){
+  const db = initFirestore();
+  if (!db) { cb(0); return () => {}; }
+  return db.collection("follows").where("followingUid", "==", uid)
+    .onSnapshot(snap => cb(snap.size), () => cb(0));
+}
+// Real-time apakah AKU sedang mengikuti uid tertentu
+function listenIsFollowing(targetUid, cb){
+  const db = initFirestore();
+  const me = currentUser();
+  if (!db || !me) { cb(false); return () => {}; }
+  return db.collection("follows").doc(`${me.uid}_${targetUid}`)
+    .onSnapshot(snap => cb(snap.exists), () => cb(false));
+}
+// Ambil profil publik user lain (nama, foto, level) buat ditampilkan
+async function fetchPublicProfile(uid){
+  const db = initFirestore();
+  if (!db) return null;
+  try{
+    const snap = await db.collection("users").doc(uid).get();
+    return snap.exists ? snap.data() : null;
+  } catch(e){ console.warn(e); return null; }
+}
+
+// Ambil URL avatar aktif: foto upload sendiri (cloud) > foto Google > avatar default
+function getAvatarUrl(u){
+  const target = u || currentUser();
+  if (!target) return "";
+  return target.customAvatar || target.photo || "https://api.dicebear.com/7.x/thumbs/svg?seed="+encodeURIComponent(target.email);
+}
+
+// Proteksi halaman: panggil di halaman yang wajib login
+function requireLogin(){
+  if (!isLoggedIn()) window.location.href = "login.html";
+}
+
+// Cek flag onboarding (intro & pengumuman cukup ditampilkan sekali)
+function hasSeenIntro(){ return ns.get("seen_intro") === true; }
+function markIntroSeen(){ ns.set("seen_intro", true); }
+function hasSeenNotice(){ return ns.get("seen_notice") === true; }
+function markNoticeSeen(){ ns.set("seen_notice", true); }
+
+// Terapkan tema warna yang tersimpan ke SEMUA halaman (dipanggil otomatis begitu auth.js dimuat)
+(function applyStoredTheme(){
+  try{
+    const theme = ns.get("theme");
+    if (theme && theme.pink && theme.cyan){
+      document.documentElement.style.setProperty("--pink", theme.pink);
+      document.documentElement.style.setProperty("--cyan", theme.cyan);
+    }
+  } catch(e){ /* abaikan kalau gagal, biar tema default tetap jalan */ }
+})();
+
+</script>
+<script>
+// ============================================================
+// NEKOSTEAM — DATA ANIME
+// Jumlah episode & genre disusun mengikuti data publik yang umum
+// dikenal. Untuk judul yang masih tayang (ongoing), jumlah episode
+// ditandai "Ongoing" karena terus bertambah.
+// Cover memakai gradient + inisial (tempat kamu bisa pasang poster asli nanti).
+// ============================================================
+
+// ============================================================
+// NEKOSTEAM — DATA ANIME
+// ============================================================
+
+const GENRES = [
+  "Action","Adult Cast","Adventure","Anthropomorphic","Avant Garde","Award Winning",
+  "Boys Love","CGDCT","Childcare","Combat Sports","Comedy","Crossdressing","Delinquents",
+  "Detective","Drama","Ecchi","Erotica","Fantasy","Gag Humor","Girls Love","Gore",
+  "Gourmet","Harem","Hentai","High Stakes Game","Historical","Horror","Idols (Female)",
+  "Idols (Male)","Isekai","Iyashikei","Josei","Kids","Love Polygon","Magical Sex Shift",
+  "Mahou Shoujo","Martial Arts","Mecha","Medical","Military","Music","Mystery","Mythology",
+  "Organized Crime","Otaku Culture","Parody","Performing Arts","Pets","Psychological",
+  "Racing","Reincarnation","Reverse Harem","Romance","Romantic Subtext","Samurai",
+  "School","Sci-Fi","Seinen","Shoujo","Shounen","Showbiz","Slice of Life","Space",
+  "Sports","Strategy Game","Super Power","Supernatural","Survival","Suspense","Team Sports",
+  "Time Travel","Vampire","Video Game","Visual Arts","Workplace","Movie"
+];
+
+// gradient pairs untuk cover placeholder
+const COVERS = [
+  ["#ff2e9a","#7b3fe4"], ["#22e5ff","#1a2a6c"], ["#ff7a2e","#7b3fe4"],
+  ["#22e5ff","#ff2e9a"], ["#5be36b","#1a2a6c"], ["#ff2e9a","#22e5ff"],
+  ["#7b3fe4","#22e5ff"], ["#ff5f2e","#ff2e9a"]
+];
+
+function coverGradient(i){
+  const c = COVERS[i % COVERS.length];
+  return `linear-gradient(150deg, ${c[0]}, ${c[1]})`;
+}
+
+// Perpustakaan anime utama (sudah tamat / sudah berjalan lama)
+const ANIME_LIBRARY = [
+  { id:"naruto", title:"Naruto", episodes:220, genres:["Action","Adventure","Fantasy"], synopsis:"Naruto Uzumaki, ninja muda yang bercita-cita menjadi Hokage, berjuang melewati masa lalunya sebagai penampung siluman rubah berekor sembilan." },
+  { id:"naruto-shippuden", title:"Naruto: Shippuden", episodes:500, genres:["Action","Adventure","Fantasy"], synopsis:"Naruto kembali setelah bertahun-tahun berlatih untuk menghadapi ancaman organisasi Akatsuki." },
+  { id:"aot", title:"Attack on Titan", episodes:94, genres:["Action","Drama","Fantasy","Mystery"], synopsis:"Umat manusia bertahan hidup di balik tembok raksasa dari serangan para Titan pemakan manusia." },
+  { id:"fmab", title:"Fullmetal Alchemist: Brotherhood", episodes:64, genres:["Action","Adventure","Drama","Fantasy"], synopsis:"Dua kakak beradik alkemis mencari Batu Bertuah untuk mengembalikan tubuh mereka yang hilang." },
+  { id:"deathnote", title:"Death Note", episodes:37, genres:["Mystery","Psychological","Supernatural","Suspense"], synopsis:"Seorang siswa jenius menemukan buku catatan misterius yang bisa membunuh siapa saja yang namanya dituliskan." },
+  { id:"jjk", title:"Jujutsu Kaisen", episodes:47, genres:["Action","School","Supernatural"], synopsis:"Yuji Itadori menelan jari kutukan dan menjadi wadah bagi Ryomen Sukuna, raja kutukan." },
+  { id:"opheroines", title:"One Piece", episodes:1100, genres:["Action","Adventure","Comedy","Fantasy"], ongoing:true, synopsis:"Monkey D. Luffy dan kru Topi Jerami berlayar mencari harta karun legendaris One Piece." },
+  { id:"spyfamily", title:"Spy x Family", episodes:37, genres:["Action","Comedy","Childcare"], synopsis:"Mata-mata, pembunuh bayaran, dan telepati membentuk keluarga palsu demi menjaga perdamaian." },
+  { id:"chainsawman", title:"Chainsaw Man", episodes:12, genres:["Action","Fantasy","Gore"], synopsis:"Denji menyatu dengan iblis gergaji mesinnya dan menjadi pemburu iblis demi hidup layak." },
+  { id:"myheroacademia", title:"My Hero Academia", episodes:159, genres:["Action","School","Super Power"], synopsis:"Izuku Midoriya, remaja tanpa kekuatan super, mewarisi kekuatan pahlawan terbesar untuk mengejar mimpinya." },
+  { id:"demonslayer", title:"Demon Slayer: Kimetsu no Yaiba", episodes:63, genres:["Action","Historical","Supernatural"], ongoing:true, synopsis:"Tanjiro berjuang menjadi pembasmi iblis untuk menyembuhkan adiknya yang berubah menjadi iblis." },
+  { id:"tokyorevengers", title:"Tokyo Revengers", episodes:49, genres:["Action","Drama","Time Travel"], synopsis:"Takemichi kembali ke masa lalu untuk menyelamatkan mantan pacarnya dari geng motor Tokyo Manji." },
+  { id:"solo-leveling", title:"Solo Leveling", episodes:24, genres:["Action","Adventure","Fantasy"], ongoing:true, synopsis:"Sung Jin-Woo, pemburu terlemah, mendapat kekuatan untuk terus naik level tanpa batas." },
+  { id:"blackclover", title:"Black Clover", episodes:170, genres:["Action","Comedy","Fantasy"], synopsis:"Asta yang terlahir tanpa sihir bertekad menjadi Raja Sihir di dunia yang menjunjung tinggi kekuatan sihir." },
+];
+
+// ============================================================
+// KOLEKSI TAMBAHAN — 300+ anime lain lintas genre & era
+// ============================================================
+const ANIME_LIBRARY_2 = [
+  { id:"fma2003", title:"Fullmetal Alchemist (2003)", episodes:51, genres:["Action","Adventure","Drama","Fantasy"], synopsis:"Versi awal kisah dua kakak beradik alkemis dengan alur cerita yang menyimpang dari manga." },
+  { id:"hunterxhunter", title:"Hunter x Hunter (2011)", episodes:148, genres:["Action","Adventure","Fantasy"], synopsis:"Gon Freecss mengikuti jejak ayahnya menjadi Hunter sambil menghadapi ujian dan musuh berbahaya." },
+  { id:"onepunchman", title:"One Punch Man", episodes:24, genres:["Action","Comedy","Super Power"], synopsis:"Saitama, pahlawan yang bisa mengalahkan siapa saja dengan satu pukulan, mencari lawan yang setara." },
+  { id:"mobpsycho", title:"Mob Psycho 100", episodes:37, genres:["Action","Comedy","Supernatural"], synopsis:"Remaja berkekuatan psikis luar biasa berusaha menjalani hidup normal sambil menekan emosinya." },
+  { id:"haikyuu", title:"Haikyuu!!", episodes:85, genres:["Comedy","Sports"], synopsis:"Hinata bertekad menjadi pemain voli hebat meski bertubuh pendek, bersama tim SMA Karasuno." },
+  { id:"kurokobasket", title:"Kuroko's Basketball", episodes:75, genres:["Comedy","Sports"], synopsis:"Pemain bayangan misterius bergabung dengan tim basket untuk mengalahkan mantan rekan setimnya." },
+  { id:"assassinclass", title:"Assassination Classroom", episodes:47, genres:["Action","Comedy","School"], synopsis:"Siswa kelas 3-E ditugaskan membunuh guru mereka yang juga makhluk berkekuatan super sebelum meledakkan Bumi." },
+  { id:"toradora", title:"Toradora!", episodes:25, genres:["Comedy","Romance","School"], synopsis:"Dua siswa saling membantu mendekati orang yang mereka sukai dan malah jatuh cinta satu sama lain." },
+  { id:"clannad", title:"Clannad", episodes:23, genres:["Drama","Romance","Slice of Life"], synopsis:"Seorang siswa nakal menemukan makna hidup lewat pertemuan dengan gadis misterius di sekolahnya." },
+  { id:"clannadas", title:"Clannad: After Story", episodes:24, genres:["Drama","Romance","Slice of Life"], synopsis:"Kelanjutan kisah setelah kelulusan, mengikuti kehidupan rumah tangga dan perjuangan sang tokoh utama." },
+  { id:"angelbeats", title:"Angel Beats!", episodes:13, genres:["Action","Drama","Supernatural"], synopsis:"Sekumpulan siswa di alam akhirat melawan sistem sekolah demi menemukan kedamaian sebelum bereinkarnasi." },
+  { id:"steinsgate", title:"Steins;Gate", episodes:24, genres:["Sci-Fi","Suspense","Drama"], synopsis:"Sekelompok mahasiswa menciptakan alat pengirim pesan ke masa lalu yang memicu perubahan garis waktu berbahaya." },
+  { id:"codegeass", title:"Code Geass", episodes:50, genres:["Action","Drama","Mecha","Sci-Fi"], synopsis:"Pangeran buangan mendapat kekuatan Geass dan memimpin pemberontakan melawan kekaisaran yang menindas." },
+  { id:"cowboybebop", title:"Cowboy Bebop", episodes:26, genres:["Action","Sci-Fi","Space"], synopsis:"Kru pemburu hadiah antariksa mengarungi galaksi menghadapi masa lalu masing-masing." },
+  { id:"trigun", title:"Trigun", episodes:26, genres:["Action","Adventure","Comedy","Sci-Fi"], synopsis:"Pria berpistol legendaris dengan hadiah besar di kepalanya berusaha hidup damai tanpa membunuh." },
+  { id:"swordartonline", title:"Sword Art Online", episodes:25, genres:["Action","Adventure","Romance","Fantasy"], synopsis:"Ribuan pemain terjebak dalam game VR yang mematikan dan harus menamatkannya untuk bebas." },
+  { id:"rezero", title:"Re:Zero − Starting Life in Another World", episodes:50, genres:["Drama","Fantasy","Suspense"], synopsis:"Subaru dipindahkan ke dunia lain dengan kemampuan mengulang waktu setiap kali ia mati." },
+  { id:"nogamenolife", title:"No Game No Life", episodes:12, genres:["Comedy","Fantasy","Game"], synopsis:"Sepasang kakak-adik jenius game dipanggil ke dunia yang segala sesuatunya diselesaikan lewat permainan." },
+  { id:"konosuba", title:"KonoSuba: God's Blessing on This Wonderful World!", episodes:22, genres:["Comedy","Fantasy","Parody"], synopsis:"Remaja yang meninggal konyol dikirim ke dunia fantasi bersama dewi bodoh untuk mengalahkan raja iblis." },
+  { id:"tensura", title:"That Time I Got Reincarnated as a Slime", episodes:48, genres:["Adventure","Fantasy","Isekai"], synopsis:"Pria yang terbunuh terlahir kembali sebagai slime dan membangun kerajaan monster damai." },
+  { id:"overlord", title:"Overlord", episodes:52, genres:["Action","Fantasy","Isekai"], synopsis:"Pemain game terjebak di tubuh karakter skeleton kuat miliknya saat dunia game berubah nyata." },
+  { id:"shieldhero", title:"The Rising of the Shield Hero", episodes:50, genres:["Action","Adventure","Fantasy"], synopsis:"Pemuda yang difitnah menjadi pahlawan perisai bertekad membuktikan diri di dunia yang membencinya." },
+  { id:"logHorizon", title:"Log Horizon", episodes:50, genres:["Adventure","Fantasy","Game"], synopsis:"Pemain yang terjebak dalam game MMO membangun kehidupan dan tatanan sosial baru di dunia itu." },
+  { id:"drstone", title:"Dr. Stone", episodes:74, genres:["Adventure","Comedy","Sci-Fi"], synopsis:"Setelah seluruh manusia membatu ribuan tahun, seorang jenius sains berusaha membangun kembali peradaban." },
+  { id:"vinlandsaga", title:"Vinland Saga", episodes:48, genres:["Action","Adventure","Drama","Historical"], synopsis:"Anak seorang prajurit Viking mengejar balas dendam sebelum menemukan makna hidup sesungguhnya." },
+  { id:"madeinabyss", title:"Made in Abyss", episodes:25, genres:["Adventure","Drama","Fantasy","Mystery"], synopsis:"Gadis yatim piatu turun ke jurang misterius nan berbahaya untuk mencari ibunya yang hilang." },
+  { id:"violetevergarden", title:"Violet Evergarden", episodes:13, genres:["Drama","Slice of Life"], synopsis:"Mantan prajurit belajar memahami makna kata 'cinta' lewat pekerjaannya sebagai penulis surat." },
+  { id:"promisedneverland", title:"The Promised Neverland", episodes:23, genres:["Mystery","Sci-Fi","Suspense"], synopsis:"Anak-anak panti asuhan menemukan rahasia mengerikan di balik kehidupan damai mereka." },
+  { id:"erased", title:"Erased", episodes:12, genres:["Mystery","Psychological","Supernatural"], synopsis:"Pria dengan kemampuan mengulang waktu berusaha mencegah pembunuhan yang terjadi di masa kecilnya." },
+  { id:"parasyte", title:"Parasyte -the maxim-", episodes:24, genres:["Action","Horror","Sci-Fi"], synopsis:"Remaja yang tangannya diambil alih parasit alien harus hidup berdampingan dengan makhluk itu." },
+  { id:"tokyoghoul", title:"Tokyo Ghoul", episodes:12, genres:["Action","Horror","Supernatural"], synopsis:"Mahasiswa biasa berubah menjadi setengah ghoul setelah insiden nyaris fatal dan harus menyeimbangkan dua sisi dirinya." },
+  { id:"akamegakill", title:"Akame ga Kill!", episodes:24, genres:["Action","Drama","Fantasy"], synopsis:"Pemuda desa bergabung dengan pembunuh bayaran pemberontak untuk melawan kerajaan korup." },
+  { id:"sevendeadlysins", title:"The Seven Deadly Sins", episodes:24, genres:["Action","Adventure","Fantasy"], synopsis:"Kelompok ksatria buronan berkumpul kembali untuk menyelamatkan kerajaan dari kudeta." },
+  { id:"firecforce", title:"Fire Force", episodes:24, genres:["Action","Fantasy","Supernatural"], synopsis:"Pasukan pemadam kebakaran khusus melawan fenomena pembakaran spontan manusia yang misterius." },
+  { id:"dorohedoro", title:"Dorohedoro", episodes:12, genres:["Action","Comedy","Fantasy","Gore"], synopsis:"Pria berkepala kadal mencari penyihir yang mengubah wajahnya di kota kumuh penuh sihir." },
+  { id:"beastars", title:"Beastars", episodes:25, genres:["Drama","Mystery","Slice of Life"], synopsis:"Di sekolah penuh hewan karnivora dan herbivora, seekor serigala bergulat dengan naluri dan cintanya." },
+  { id:"goldenkamuy", title:"Golden Kamuy", episodes:37, genres:["Action","Adventure","Historical"], synopsis:"Veteran perang berburu harta karun emas tersembunyi bersama gadis Ainu di Hokkaido." },
+  { id:"kaguyasama", title:"Kaguya-sama: Love is War", episodes:37, genres:["Comedy","Psychological","Romance","School"], synopsis:"Dua ketua OSIS jenius saling berusaha membuat yang lain mengaku cinta duluan lewat siasat licik." },
+  { id:"horimiya", title:"Horimiya", episodes:13, genres:["Comedy","Romance","School"], synopsis:"Dua siswa dengan sisi tersembunyi masing-masing menjalin hubungan yang mengubah pandangan mereka soal diri sendiri." },
+  { id:"fruitsbasket2019", title:"Fruits Basket (2019)", episodes:63, genres:["Drama","Romance","Supernatural"], synopsis:"Gadis yatim piatu tinggal bersama keluarga yang terkutuk berubah jadi hewan zodiak saat dipeluk." },
+  { id:"anohana", title:"Anohana: The Flower We Saw That Day", episodes:11, genres:["Drama","Slice of Life","Supernatural"], synopsis:"Sekelompok teman masa kecil dipertemukan kembali oleh arwah sahabat mereka yang telah meninggal." },
+  { id:"yourlieinapril", title:"Your Lie in April", episodes:22, genres:["Drama","Music","Romance"], synopsis:"Pianis yang kehilangan kemampuannya menemukan semangat baru lewat pertemuan dengan violinis eksentrik." },
+  { id:"marchlion", title:"March Comes in Like a Lion", episodes:44, genres:["Drama","Slice of Life"], synopsis:"Pemain shogi remaja yang kesepian perlahan menemukan kehangatan keluarga baru." },
+  { id:"yurionice", title:"Yuri!!! on Ice", episodes:12, genres:["Sports","Drama"], synopsis:"Peselancar es yang kehilangan kepercayaan diri dilatih kembali oleh pelatih Rusia yang eksentrik." },
+  { id:"free", title:"Free! Iwatobi Swim Club", episodes:12, genres:["Sports","Slice of Life"], synopsis:"Sekelompok teman masa kecil membentuk kembali klub renang SMA mereka." },
+  { id:"princetennis", title:"The Prince of Tennis", episodes:178, genres:["Sports","Comedy"], synopsis:"Anak jenius tenis masuk SMP elite dan berjuang membawa timnya menjadi juara nasional." },
+  { id:"slamdunk", title:"Slam Dunk", episodes:101, genres:["Sports","Comedy"], synopsis:"Remaja berandalan jatuh cinta pada basket dan bertekad membawa timnya ke kejuaraan nasional." },
+  { id:"initialD", title:"Initial D", episodes:26, genres:["Action","Cars","Drama"], synopsis:"Pengantar tahu muda ternyata jago balap gunung berkat kebiasaan mengantar barang tiap malam." },
+  { id:"gto", title:"Great Teacher Onizuka", episodes:43, genres:["Comedy","Drama","School"], synopsis:"Mantan berandalan menjadi guru SMA dan mengubah kelas paling bermasalah dengan caranya sendiri." },
+  { id:"greatpretender", title:"Great Pretender", episodes:23, genres:["Adventure","Comedy","Crime"], synopsis:"Penipu ulung Jepang terjebak dalam sindikat penipuan internasional yang jauh lebih besar." },
+  { id:"bananafish", title:"Banana Fish", episodes:24, genres:["Action","Crime","Drama"], synopsis:"Pemimpin gangster muda di New York berusaha mengungkap rahasia di balik obat misterius bernama Banana Fish." },
+  { id:"given", title:"Given", episodes:11, genres:["Drama","Music","Romantic Subtext"], synopsis:"Gitaris band menemukan makna baru dalam musik setelah bertemu vokalis dengan masa lalu kelam." },
+  { id:"kon", title:"K-On!", episodes:39, genres:["Comedy","Music","School"], synopsis:"Empat siswi membentuk klub musik ringan demi menyelamatkan klub dari pembubaran." },
+  { id:"luckystar", title:"Lucky Star", episodes:24, genres:["Comedy","Otaku Culture","School"], synopsis:"Kehidupan sehari-hari empat siswi SMA dengan obrolan ringan seputar budaya otaku." },
+  { id:"azumanga", title:"Azumanga Daioh", episodes:26, genres:["Comedy","School","Slice of Life"], synopsis:"Keseharian jenaka sekelompok siswi SMA dengan kepribadian unik masing-masing." },
+  { id:"nichijou", title:"Nichijou", episodes:26, genres:["Comedy","School","Slice of Life"], synopsis:"Kejadian absurd dan lucu dalam keseharian siswa SMA biasa yang jadi luar biasa." },
+  { id:"gintama", title:"Gintama", episodes:201, genres:["Action","Comedy","Historical","Parody"], synopsis:"Samurai pemalas mengurus agensi serba bisa di Edo yang telah dijajah alien." },
+  { id:"silverspoon", title:"Silver Spoon", episodes:22, genres:["Comedy","Drama","School"], synopsis:"Siswa kota yang gagal ujian masuk SMA pertanian belajar arti kerja keras dan kehidupan peternakan." },
+  { id:"barakamon", title:"Barakamon", episodes:12, genres:["Comedy","Slice of Life"], synopsis:"Kaligrafer muda diasingkan ke pulau terpencil dan menemukan kembali jati dirinya sebagai seniman." },
+  { id:"nonnonbiyori", title:"Non Non Biyori", episodes:12, genres:["Comedy","Iyashikei","Slice of Life"], synopsis:"Kehidupan damai siswa-siswi sekolah kecil di pedesaan terpencil Jepang." },
+  { id:"aggretsuko", title:"Aggretsuko", episodes:20, genres:["Comedy","Slice of Life","Workplace"], synopsis:"Panda merah pekerja kantoran melampiaskan stres lewat karaoke death metal sepulang kerja." },
+  { id:"devilmancrybaby", title:"Devilman Crybaby", episodes:10, genres:["Action","Horror","Supernatural"], synopsis:"Remaja lembut menyatu dengan iblis demi menyelamatkan umat manusia dari invasi iblis lainnya." },
+  { id:"killlakill", title:"Kill la Kill", episodes:24, genres:["Action","Comedy","School"], synopsis:"Gadis pencari pembunuh ayahnya menantang penguasa SMA militeristik dengan seragam berkekuatan super." },
+  { id:"gurrenlagann", title:"Gurren Lagann", episodes:27, genres:["Action","Adventure","Mecha","Sci-Fi"], synopsis:"Dua sahabat dari desa bawah tanah memimpin pemberontakan melawan penguasa permukaan bumi." },
+  { id:"darlinginthefranxx", title:"Darling in the Franxx", episodes:24, genres:["Drama","Mecha","Romance","Sci-Fi"], synopsis:"Anak-anak yatim mengendalikan mecha berpasangan untuk melawan makhluk raksasa demi kelangsungan umat manusia." },
+  { id:"guiltycrown", title:"Guilty Crown", episodes:22, genres:["Action","Drama","Sci-Fi"], synopsis:"Remaja biasa mendapat kekuatan menarik senjata dari tubuh orang lain di tengah pemberontakan melawan pemerintah." },
+  { id:"blueexorcist", title:"Blue Exorcist", episodes:25, genres:["Action","Fantasy","Supernatural"], synopsis:"Putra Setan bertekad menjadi exorcist untuk mengalahkan ayah kandungnya sendiri." },
+  { id:"dgrayman", title:"D.Gray-man", episodes:103, genres:["Action","Adventure","Fantasy"], synopsis:"Exorcist muda dengan lengan iblis melawan pasukan iblis yang mengancam dunia." },
+  { id:"soul_eater", title:"Soul Eater", episodes:51, genres:["Action","Comedy","Fantasy","Supernatural"], synopsis:"Siswa akademi senjata jiwa berlatih mengumpulkan jiwa jahat demi menciptakan senjata legendaris." },
+  { id:"blackbutler", title:"Black Butler", episodes:24, genres:["Action","Comedy","Supernatural"], synopsis:"Bangsawan muda dan pelayan iblisnya menyelesaikan kasus-kasus misterius di London era Victoria." },
+  { id:"durarara", title:"Durarara!!", episodes:26, genres:["Action","Mystery","Supernatural"], synopsis:"Kehidupan warga Ikebukuro terjalin lewat rumor rider tanpa kepala dan berbagai kejahatan kota." },
+  { id:"baccano", title:"Baccano!", episodes:16, genres:["Action","Comedy","Historical","Mystery"], synopsis:"Kisah alkemis abadi dan mafia Amerika 1930-an terjalin dalam insiden perampokan kereta." },
+  { id:"monster", title:"Monster", episodes:74, genres:["Drama","Mystery","Psychological","Suspense"], synopsis:"Dokter bedah otak memburu pasien yang pernah diselamatkannya, kini tumbuh menjadi pembunuh berantai." },
+  { id:"deathparade", title:"Death Parade", episodes:12, genres:["Drama","Mystery","Psychological"], synopsis:"Arwah yang baru meninggal diuji lewat permainan maut untuk menentukan nasib mereka di bar misterius." },
+  { id:"psychopass", title:"Psycho-Pass", episodes:22, genres:["Action","Sci-Fi","Psychological"], synopsis:"Di masa depan, sistem memindai jiwa manusia menentukan siapa yang berpotensi jadi kriminal." },
+  { id:"ergoproxy", title:"Ergo Proxy", episodes:23, genres:["Sci-Fi","Mystery","Psychological"], synopsis:"Investigator kota kubah masa depan menyelidiki wabah aneh yang membuat robot memperoleh kesadaran." },
+  { id:"seriallain", title:"Serial Experiments Lain", episodes:13, genres:["Psychological","Sci-Fi","Mystery"], synopsis:"Gadis pendiam mulai tersedot ke dalam realitas jaringan digital bernama Wired." },
+  { id:"ghostinshellsac", title:"Ghost in the Shell: Stand Alone Complex", episodes:26, genres:["Sci-Fi","Action","Mystery"], synopsis:"Unit kepolisian cyber Section 9 menyelidiki kejahatan berteknologi tinggi di masa depan." },
+  { id:"outlawstar", title:"Outlaw Star", episodes:26, genres:["Action","Adventure","Comedy","Space"], synopsis:"Kru kapal luar angkasa mencari harta karun galaksi legendaris bernama Galactic Leyline." },
+  { id:"samuraichamploo", title:"Samurai Champloo", episodes:26, genres:["Action","Adventure","Comedy","Historical"], synopsis:"Dua samurai berbeda gaya menemani gadis pelayan mencari samurai berbau bunga matahari." },
+  { id:"mushishi", title:"Mushishi", episodes:26, genres:["Adventure","Mystery","Slice of Life","Supernatural"], synopsis:"Pengembara yang memahami makhluk gaib Mushi membantu warga desa mengatasi gangguan supranatural." },
+  { id:"natsumeyuujinchou", title:"Natsume's Book of Friends", episodes:78, genres:["Drama","Iyashikei","Supernatural"], synopsis:"Remaja yang bisa melihat roh mewarisi buku berisi nama-nama yokai dan berusaha mengembalikannya." },
+  { id:"spiceandwolf", title:"Spice and Wolf", episodes:25, genres:["Adventure","Fantasy","Romance"], synopsis:"Pedagang keliling menemani dewi panen berwujud serigala dalam perjalanan pulang ke kampung halamannya." },
+  { id:"grimgar", title:"Grimgar of Fantasy and Ash", episodes:12, genres:["Adventure","Drama","Fantasy"], synopsis:"Sekelompok remaja terdampar di dunia fantasi harus belajar bertahan hidup sebagai prajurit pemula." },
+  { id:"bunnygirlsenpai", title:"Rascal Does Not Dream of Bunny Girl Senpai", episodes:13, genres:["Drama","Romance","Supernatural"], synopsis:"Siswa SMA membantu senior aktris yang mengalami fenomena aneh bernama Sindrom Remaja." },
+  { id:"oregairu", title:"My Teen Romantic Comedy SNAFU", episodes:37, genres:["Comedy","Drama","Romance","School"], synopsis:"Siswa sinis bergabung dengan klub layanan sosial bersama dua gadis dengan kepribadian kontras." },
+  { id:"nisekoi", title:"Nisekoi", episodes:40, genres:["Comedy","Harem","Romance","School"], synopsis:"Anak geng yakuza berpura-pura pacaran dengan putri geng musuh demi menjaga perdamaian." },
+  { id:"monogatari", title:"Bakemonogatari", episodes:15, genres:["Comedy","Mystery","Romance","Supernatural"], synopsis:"Siswa yang baru sembuh dari vampirisme membantu teman-temannya menghadapi gangguan supranatural aneh." },
+  { id:"schoolrumble", title:"School Rumble", episodes:26, genres:["Comedy","Romance","School"], synopsis:"Cinta segitiga rumit penuh kesalahpahaman lucu di antara para siswa SMA." },
+  { id:"ouran", title:"Ouran High School Host Club", episodes:26, genres:["Comedy","Romance","School"], synopsis:"Siswi beasiswa tanpa sengaja bergabung dengan klub host elit karena memecahkan vas mahal." },
+  { id:"specialA", title:"Special A", episodes:24, genres:["Comedy","Romance","School"], synopsis:"Gadis yang selalu peringkat dua bersaing dengan rival abadi yang juga menyukainya diam-diam." },
+  { id:"maidsama", title:"Kaichou wa Maid-sama!", episodes:26, genres:["Comedy","Romance","School"], synopsis:"Ketua OSIS yang membenci laki-laki ternyata bekerja sambilan sebagai pelayan kafe maid." },
+  { id:"skipbeat", title:"Skip Beat!", episodes:25, genres:["Comedy","Drama","Romance"], synopsis:"Gadis yang dikhianati sahabat masa kecil bertekad balas dendam lewat dunia hiburan." },
+  { id:"fushigiyuugi", title:"Fushigi Yuugi", episodes:52, genres:["Adventure","Fantasy","Romance"], synopsis:"Siswi tersedot ke dalam buku kuno dan menjadi pendeta suci yang harus menyatukan tujuh ksatria." },
+  { id:"sailormoon", title:"Sailor Moon", episodes:46, genres:["Action","Magical Sex Shift","Romance"], synopsis:"Siswi biasa berubah menjadi pejuang bulan untuk melindungi dunia dari kekuatan jahat." },
+  { id:"cardcaptor", title:"Cardcaptor Sakura", episodes:70, genres:["Adventure","Comedy","Magical Sex Shift"], synopsis:"Gadis SD tanpa sengaja melepaskan kartu sihir dan harus mengumpulkannya kembali." },
+  { id:"utena", title:"Revolutionary Girl Utena", episodes:39, genres:["Drama","Psychological","Romance"], synopsis:"Gadis yang bercita-cita jadi pangeran terlibat duel pedang demi memperebutkan 'Mawar Suci'." },
+  { id:"madoka", title:"Puella Magi Madoka Magica", episodes:12, genres:["Drama","Mahou Shoujo","Psychological"], synopsis:"Siswi SMP ditawari kekuatan magis dengan syarat mengerikan yang tersembunyi di baliknya." },
+  { id:"digimonadventure", title:"Digimon Adventure", episodes:54, genres:["Adventure","Fantasy","Kids"], synopsis:"Sekelompok anak terlempar ke dunia digital dan bertarung bersama monster digital partner mereka." },
+  { id:"yugioh", title:"Yu-Gi-Oh! Duel Monsters", episodes:224, genres:["Adventure","Fantasy","Game"], synopsis:"Remaja yang dirasuki jiwa firaun kuno bertarung menggunakan kartu permainan Duel Monsters." },
+  { id:"inazumaeleven", title:"Inazuma Eleven", episodes:127, genres:["Sports","Comedy"], synopsis:"Klub sepak bola sekolah yang hampir bubar bangkit berkat kapten baru bersemangat tinggi." },
+  { id:"captaintsubasa", title:"Captain Tsubasa", episodes:128, genres:["Sports","Comedy"], synopsis:"Anak berbakat sepak bola bermimpi membawa Jepang menjuarai Piala Dunia." },
+  { id:"ashitanojoe", title:"Ashita no Joe", episodes:79, genres:["Sports","Drama"], synopsis:"Petinju jalanan yatim piatu bangkit dari keterpurukan lewat tinju demi harga diri." },
+  { id:"hajimenoippo", title:"Hajime no Ippo", episodes:76, genres:["Sports","Comedy","Drama"], synopsis:"Remaja pemalu menemukan kepercayaan diri lewat tinju dan bertekad jadi juara." },
+  { id:"baki", title:"Baki the Grappler", episodes:48, genres:["Action","Combat Sports","Martial Arts"], synopsis:"Remaja jenius bela diri berlatih keras untuk menyamai kekuatan legendaris ayahnya." },
+  { id:"kenganashura", title:"Kengan Ashura", episodes:24, genres:["Action","Combat Sports","Martial Arts"], synopsis:"Petarung misterius mewakili perusahaan dalam turnamen bela diri bawah tanah bertaruh nyawa." },
+  { id:"jojopart1", title:"JoJo's Bizarre Adventure: Phantom Blood", episodes:9, genres:["Action","Adventure","Supernatural"], synopsis:"Awal kisah keluarga Joestar melawan vampir abadi Dio Brando di Inggris abad ke-19." },
+  { id:"jojopart3", title:"JoJo's Bizarre Adventure: Stardust Crusaders", episodes:48, genres:["Action","Adventure","Supernatural"], synopsis:"Jotaro Kujo dan kawan-kawan melintasi dunia untuk mengalahkan Dio yang telah bangkit kembali." },
+  { id:"jojopart5", title:"JoJo's Bizarre Adventure: Golden Wind", episodes:39, genres:["Action","Adventure","Organized Crime"], synopsis:"Anggota baru mafia Italia berusaha menggulingkan bos mereka sendiri dari dalam." },
+  { id:"berserk1997", title:"Berserk (1997)", episodes:25, genres:["Action","Adventure","Drama","Horror"], synopsis:"Pendekar pedang raksasa Guts mengembara mencari balas dendam atas pengkhianatan mengerikan sahabatnya." },
+  { id:"claymore", title:"Claymore", episodes:26, genres:["Action","Adventure","Fantasy","Horror"], synopsis:"Prajurit wanita setengah iblis melindungi desa dari monster pemakan manusia." },
+  { id:"vampireknight", title:"Vampire Knight", episodes:13, genres:["Romance","Supernatural"], synopsis:"Siswi menjaga rahasia sekolah yang menampung manusia dan vampir dalam satu atap." },
+  { id:"highschooldxd", title:"High School DxD", episodes:12, genres:["Action","Comedy","Ecchi","Harem"], synopsis:"Siswa mesum dibangkitkan menjadi iblis dan bekerja sebagai pelayan iblis kelas tinggi." },
+  { id:"prisonschool", title:"Prison School", episodes:12, genres:["Comedy","Ecchi","School"], synopsis:"Lima siswa laki-laki pertama di sekolah khusus putri dihukum di 'penjara' sekolah." },
+  { id:"grandblue", title:"Grand Blue Dreaming", episodes:12, genres:["Comedy","Slice of Life"], synopsis:"Mahasiswa baru terjebak dalam budaya minum dan diving konyol toko selam pamannya." },
+  { id:"danmachi", title:"Is It Wrong to Try to Pick Up Girls in a Dungeon?", episodes:49, genres:["Action","Adventure","Fantasy"], synopsis:"Petualang pemula berlatih di kota labirin bersama dewi kecil kuil miliknya." },
+  { id:"arifureta", title:"Arifureta: From Commonplace to World's Strongest", episodes:26, genres:["Action","Adventure","Fantasy","Isekai"], synopsis:"Siswa lemah yang dikhianati kelompoknya bangkit menjadi salah satu petualang terkuat." },
+  { id:"smartphone", title:"In Another World With My Smartphone", episodes:12, genres:["Comedy","Fantasy","Isekai"], synopsis:"Pemuda yang meninggal karena kecelakaan terlahir kembali di dunia fantasi dengan ponsel ajaibnya." },
+  { id:"recreators", title:"Re:Creators", episodes:22, genres:["Action","Drama","Sci-Fi"], synopsis:"Karakter-karakter fiksi dari berbagai karya keluar ke dunia nyata dan menuntut jawaban dari penciptanya." },
+  { id:"swordartalicization", title:"Sword Art Online: Alicization", episodes:47, genres:["Action","Adventure","Fantasy"], synopsis:"Kirito terjebak dalam dunia virtual baru dengan AI yang mengembangkan kesadaran layaknya manusia." },
+  { id:"accelworld", title:"Accel World", episodes:24, genres:["Action","Sci-Fi","Game"], synopsis:"Siswa yang di-bully menemukan program rahasia yang memungkinkannya bertarung di dunia virtual berkecepatan tinggi." },
+  { id:"btooom", title:"Btooom!", episodes:12, genres:["Action","Survival"], synopsis:"Pengangguran terjebak di pulau terpencil dalam permainan bertahan hidup menggunakan bom sungguhan." },
+  { id:"deadmanwonderland", title:"Deadman Wonderland", episodes:12, genres:["Action","Horror","Sci-Fi"], synopsis:"Siswa yang difitnah membunuh dikirim ke penjara aneh yang mengeksploitasi tahanan sebagai hiburan." },
+  { id:"hotd", title:"Highschool of the Dead", episodes:12, genres:["Action","Horror","Survival"], synopsis:"Sekelompok siswa SMA bertahan hidup dari wabah zombie yang melanda kotanya." },
+  { id:"kabaneri", title:"Kabaneri of the Iron Fortress", episodes:12, genres:["Action","Horror","Steampunk"], synopsis:"Kereta lapis baja jadi benteng terakhir manusia melawan makhluk mayat hidup pemakan manusia." },
+  { id:"knightsofsidonia", title:"Knights of Sidonia", episodes:24, genres:["Action","Mecha","Sci-Fi","Space"], synopsis:"Sisa umat manusia hidup di kapal luar angkasa raksasa melawan alien pemakan manusia." },
+  { id:"aldnoah", title:"Aldnoah.Zero", episodes:24, genres:["Action","Mecha","Sci-Fi"], synopsis:"Perang antara Bumi dan koloni Mars pecah setelah insiden pembunuhan seorang putri." },
+  { id:"valvrave", title:"Valvrave the Liberator", episodes:24, genres:["Action","Mecha","Sci-Fi"], synopsis:"Siswa sekolah luar angkasa netral terseret perang usai menemukan mecha misterius di bawah sekolahnya." },
+  { id:"eureka7", title:"Eureka Seven", episodes:50, genres:["Action","Adventure","Mecha","Romance"], synopsis:"Remaja pemberani bergabung dengan kelompok pemberontak dan jatuh cinta pada gadis pilot misterius." },
+  { id:"fullmetalpanic", title:"Full Metal Panic!", episodes:24, genres:["Action","Comedy","Mecha"], synopsis:"Tentara remaja ditugaskan menyamar sebagai siswa SMA untuk melindungi gadis dengan kemampuan khusus." },
+  { id:"macross", title:"Macross", episodes:36, genres:["Action","Mecha","Music","Space"], synopsis:"Kapal luar angkasa alien jatuh ke Bumi memicu perang antarbintang yang melibatkan kekuatan musik." },
+  { id:"yamato", title:"Space Battleship Yamato", episodes:26, genres:["Adventure","Mecha","Space"], synopsis:"Kapal perang legendaris diubah jadi kapal luar angkasa untuk menyelamatkan Bumi yang sekarat." },
+  { id:"logh", title:"Legend of the Galactic Heroes", episodes:110, genres:["Drama","Military","Space"], synopsis:"Dua jenderal jenius dari kubu berlawanan memimpin perang antarbintang berskala besar." },
+  { id:"planetes", title:"Planetes", episodes:26, genres:["Drama","Sci-Fi","Space"], synopsis:"Kru pembersih sampah luar angkasa menjalani kehidupan dan cita-cita mereka di masa depan dekat." },
+  { id:"spacedandy", title:"Space Dandy", episodes:26, genres:["Adventure","Comedy","Sci-Fi"], synopsis:"Pemburu alien eksentrik menjelajah galaksi ditemani robot dan kucing alien peliharaannya." },
+  { id:"spacebrothers", title:"Space Brothers", episodes:99, genres:["Comedy","Drama","Sci-Fi"], synopsis:"Dua kakak beradik mengejar mimpi masa kecil mereka untuk menjadi astronot." },
+  { id:"chihayafuru", title:"Chihayafuru", episodes:49, genres:["Drama","Game","Sports"], synopsis:"Siswi terobsesi pada permainan kartu tradisional karuta demi menjadi juara nasional." },
+  { id:"pingpong", title:"Ping Pong the Animation", episodes:11, genres:["Drama","Sports"], synopsis:"Dua sahabat dengan gaya bermain tenis meja berbeda menghadapi tekanan dunia kompetitif." },
+  { id:"welcometonhk", title:"Welcome to the N.H.K.", episodes:24, genres:["Comedy","Drama","Psychological"], synopsis:"Pemuda hikikomori paranoid berusaha keluar dari isolasi diri dengan bantuan gadis misterius." },
+  { id:"paranoiaagent", title:"Paranoia Agent", episodes:13, genres:["Mystery","Psychological","Horror"], synopsis:"Serangkaian kejahatan aneh oleh pelaku bersepatu roda mengungkap sisi gelap masyarakat kota." },
+  { id:"boogiepop", title:"Boogiepop Phantom", episodes:12, genres:["Horror","Mystery","Psychological"], synopsis:"Fenomena supernatural aneh menyelimuti sebuah kota terkait legenda urban bernama Boogiepop." },
+  { id:"nowandthen", title:"Now and Then, Here and There", episodes:13, genres:["Drama","Sci-Fi","War"], synopsis:"Siswa biasa terseret ke dunia perang brutal setelah menolong gadis misterius." },
+  { id:"elfenlied", title:"Elfen Lied", episodes:13, genres:["Action","Drama","Horror","Psychological"], synopsis:"Gadis bertanduk berkekuatan mematikan kehilangan ingatannya dan ditemukan oleh dua remaja baik hati." },
+  { id:"another", title:"Another", episodes:12, genres:["Horror","Mystery","Supernatural"], synopsis:"Siswa pindahan menemukan kutukan kematian misterius yang menyelimuti kelasnya." },
+  { id:"shiki", title:"Shiki", episodes:22, genres:["Horror","Mystery","Supernatural"], synopsis:"Desa terpencil diteror kematian misterius yang ternyata ulah vampir yang menyamar sebagai warga." },
+  { id:"higurashi", title:"Higurashi: When They Cry", episodes:26, genres:["Horror","Mystery","Psychological"], synopsis:"Siswa pindahan menemukan desa idilis ternyata menyimpan rahasia pembunuhan berulang yang mengerikan." },
+  { id:"umineko", title:"Umineko: When They Cry", episodes:26, genres:["Horror","Mystery","Suspense"], synopsis:"Keluarga kaya berkumpul di pulau terpencil sebelum pembunuhan misterius mulai terjadi satu per satu." },
+  { id:"corpseparty", title:"Corpse Party: Tortured Souls", episodes:4, genres:["Horror","Gore","Supernatural"], synopsis:"Sekelompok siswa terjebak di sekolah berhantu penuh arwah dendam yang mematikan." },
+  { id:"danganronpa", title:"Danganronpa: The Animation", episodes:13, genres:["Mystery","Psychological","Suspense"], synopsis:"Siswa-siswi terpilih terjebak di sekolah dan dipaksa saling membunuh oleh beruang jahat." },
+  { id:"zombielandsaga", title:"Zombieland Saga", episodes:12, genres:["Comedy","Idols (Female)","Supernatural"], synopsis:"Tujuh gadis yang telah meninggal dibangkitkan menjadi zombie untuk membentuk grup idol." },
+  { id:"isthisazombie", title:"Is This a Zombie?", episodes:12, genres:["Action","Comedy","Harem"], synopsis:"Pemuda yang dibunuh dibangkitkan sebagai zombie oleh penyihir gothic misterius." },
+  { id:"classroomelite", title:"Classroom of the Elite", episodes:12, genres:["Drama","Psychological","School"], synopsis:"Sekolah elite dengan sistem poin unik menyembunyikan persaingan kejam antar siswa." },
+  { id:"nanbaka", title:"Nanbaka", episodes:26, genres:["Action","Comedy","Gag Humor"], synopsis:"Empat narapidana konyol terus berusaha kabur dari penjara paling ketat di Jepang." },
+  { id:"cellsatwork", title:"Cells at Work!", episodes:13, genres:["Comedy","Educational","Medical"], synopsis:"Sel darah merah dan sel darah putih bekerja keras menjaga tubuh manusia tetap sehat." },
+  { id:"wotakoi", title:"Wotakoi: Love is Hard for Otaku", episodes:11, genres:["Comedy","Otaku Culture","Romance"], synopsis:"Pasangan pekerja kantoran yang sama-sama otaku menjalani hubungan penuh referensi budaya pop." },
+  { id:"mmojunkie", title:"Recovery of an MMO Junkie", episodes:10, genres:["Comedy","Romance","Slice of Life"], synopsis:"Wanita yang berhenti kerja kembali ke game MMO lama dan menjalin hubungan tak terduga." },
+  { id:"handakun", title:"Handa-kun", episodes:12, genres:["Comedy","Romantic Subtext","School"], synopsis:"Kaligrafer remaja pemalu selalu salah paham menganggap dirinya dibenci teman-teman sekelasnya." },
+  { id:"myroommateisacat", title:"My Roommate is a Cat", episodes:12, genres:["Comedy","Iyashikei","Pets"], synopsis:"Penulis introvert mengadopsi kucing liar dan perlahan belajar membuka hati." },
+  { id:"househusband", title:"The Way of the Househusband", episodes:11, genres:["Comedy","Organized Crime","Slice of Life"], synopsis:"Mantan yakuza legendaris kini menjalani hidup damai sebagai suami rumah tangga." },
+  { id:"komi", title:"Komi Can't Communicate", episodes:24, genres:["Comedy","Romantic Subtext","School"], synopsis:"Siswi populer yang sangat pendiam berusaha mendapatkan 100 teman dengan bantuan teman sebangkunya." },
+  { id:"bocchi", title:"Bocchi the Rock!", episodes:12, genres:["Comedy","Music","School"], synopsis:"Gadis dengan kecemasan sosial parah bergabung dengan band sekolah dan menemukan tempatnya." },
+  { id:"lycorisrecoil", title:"Lycoris Recoil", episodes:13, genres:["Action","Comedy"], synopsis:"Dua agen wanita rahasia menjaga perdamaian Tokyo dari balik kedai kopi biasa." },
+  { id:"cyberpunkedgerunners", title:"Cyberpunk: Edgerunners", episodes:10, genres:["Action","Cyberpunk","Sci-Fi"], synopsis:"Remaja jalanan Night City menjadi mercenary cyber demi bertahan hidup dan melindungi orang tersayang." },
+  { id:"trigunstampede", title:"Trigun Stampede", episodes:12, genres:["Action","Adventure","Sci-Fi"], synopsis:"Reimajinasi kisah Vash the Stampede, pria berpistol legendaris yang menghindari pertumpahan darah." },
+  { id:"blocklock", title:"Blue Lock", episodes:24, genres:["Sports","Drama"], synopsis:"300 striker muda Jepang bersaing brutal demi satu kursi sebagai penyerang terbaik negara." },
+  { id:"kaijuno8", title:"Kaiju No. 8", episodes:12, genres:["Action","Sci-Fi"], synopsis:"Pria biasa yang bekerja membersihkan bangkai kaiju berubah menjadi kaiju berkekuatan besar." },
+  { id:"undeadunluck", title:"Undead Unluck", episodes:24, genres:["Action","Comedy","Fantasy"], synopsis:"Gadis dengan kesialan mematikan bertemu pria abadi dan berpetualang mencari cara untuk mati." },
+  { id:"frieren", title:"Frieren: Beyond Journey's End", episodes:28, genres:["Adventure","Drama","Fantasy"], synopsis:"Penyihir elf abadi merenungkan makna waktu dan kehilangan setelah kepergian rekan-rekan petualangannya." },
+  { id:"dungeonmeshi", title:"Delicious in Dungeon", episodes:24, genres:["Adventure","Comedy","Fantasy","Gourmet"], synopsis:"Kelompok petualang memasak monster di dungeon demi bertahan hidup menyelamatkan rekan mereka." },
+  { id:"rankingofkings", title:"Ranking of Kings", episodes:23, genres:["Adventure","Drama","Fantasy"], synopsis:"Pangeran tuli dan lemah bertekad membuktikan diri layak menjadi raja terbaik di dunia." },
+  { id:"akebi", title:"Akebi's Sailor Uniform", episodes:12, genres:["Comedy","School","Slice of Life"], synopsis:"Gadis periang pindah ke sekolah khusus putri dan berusaha mencari banyak teman baru." },
+  { id:"eminenceinshadow", title:"The Eminence in Shadow", episodes:20, genres:["Action","Comedy","Fantasy"], synopsis:"Pemuda yang terobsesi jadi 'tokoh bayangan' fiksi tanpa sadar benar-benar menjadi pahlawan sungguhan." },
+  { id:"mushokutensei", title:"Mushoku Tensei: Jobless Reincarnation", episodes:23, genres:["Isekai","Fantasy","Drama"], synopsis:"Pria yang gagal dalam hidup terlahir kembali sebagai bayi di dunia sihir dan bertekad hidup lebih baik." },
+  { id:"rentagirlfriend", title:"Rent-a-Girlfriend", episodes:24, genres:["Comedy","Romance","Rental"], synopsis:"Mahasiswa yang disakiti mantan pacar menyewa pacar aplikasi yang ternyata teman sekelasnya sendiri." },
+  { id:"uzakichan", title:"Uzaki-chan Wants to Hang Out!", episodes:12, genres:["Comedy","Romantic Subtext"], synopsis:"Mahasiswi periang terus menggoda senior introvertnya untuk menghabiskan waktu bersama." },
+  { id:"wondereggpriority", title:"Wonder Egg Priority", episodes:12, genres:["Drama","Mystery","Psychological"], synopsis:"Remaja memasuki dunia mimpi untuk menyelamatkan gadis lain demi membangkitkan sahabatnya." },
+  { id:"86eightysix", title:"86 Eighty-Six", episodes:23, genres:["Action","Drama","Mecha","Military"], synopsis:"Prajurit yang dianggap tidak ada secara resmi bertempur menggunakan drone otonom di garis depan." },
+  { id:"vivy", title:"Vivy: Fluorite Eye's Song", episodes:13, genres:["Action","Sci-Fi","Music"], synopsis:"Robot penyanyi AI mendapat misi mencegah perang antara manusia dan kecerdasan buatan di masa depan." },
+  { id:"oddtaxi", title:"Odd Taxi", episodes:13, genres:["Mystery","Drama","Comedy"], synopsis:"Sopir taksi berkepala walrus tanpa sengaja terlibat dalam kasus menghilangnya seorang gadis SMA." },
+  { id:"dbz", title:"Dragon Ball Z", episodes:291, genres:["Action","Adventure","Martial Arts"], synopsis:"Goku dan kawan-kawan melindungi Bumi dari ancaman musuh yang semakin kuat dari luar angkasa." },
+  { id:"dragonball", title:"Dragon Ball", episodes:153, genres:["Action","Adventure","Comedy","Martial Arts"], synopsis:"Petualangan masa kecil Goku mencari tujuh bola naga bersama teman-teman barunya." },
+  { id:"dragonballsuper", title:"Dragon Ball Super", episodes:131, genres:["Action","Adventure","Comedy"], synopsis:"Goku menghadapi ancaman antar semesta dan turnamen kekuatan yang melibatkan banyak alam semesta." },
+  { id:"fairytail", title:"Fairy Tail", episodes:328, genres:["Action","Adventure","Comedy","Fantasy"], synopsis:"Penyihir muda bergabung dengan guild penyihir paling kacau namun penuh kehangatan bernama Fairy Tail." },
+  { id:"bleachOriginal", title:"Bleach", episodes:366, genres:["Action","Adventure","Supernatural"], synopsis:"Remaja yang bisa melihat hantu mendapat kekuatan Shinigami dan bertugas menjaga keseimbangan dunia roh." },
+  { id:"inuyasha", title:"Inuyasha", episodes:167, genres:["Action","Adventure","Fantasy","Romance"], synopsis:"Siswi modern terlempar ke masa feodal Jepang dan bertualang bersama setengah iblis Inuyasha." },
+  { id:"cornerofgone", title:"In This Corner of the World", episodes:1, genres:["Drama","Historical","Movie"], synopsis:"Gadis muda menjalani kehidupan sehari-hari di Hiroshima menjelang dan selama Perang Dunia II." },
+  { id:"yourname", title:"Your Name.", episodes:1, genres:["Drama","Romance","Movie","Supernatural"], synopsis:"Dua remaja asing saling bertukar tubuh secara misterius dan berusaha saling menemukan satu sama lain." },
+  { id:"weatheringwithyou", title:"Weathering With You", episodes:1, genres:["Drama","Fantasy","Movie","Romance"], synopsis:"Remaja kabur ke Tokyo bertemu gadis yang mampu mengendalikan cuaca demi kebahagiaan orang lain." },
+  { id:"silentvoice", title:"A Silent Voice", episodes:1, genres:["Drama","Movie","Romance","School"], synopsis:"Mantan pem-bully berusaha menebus kesalahan masa lalunya pada teman tuna rungu yang pernah ia sakiti." },
+  { id:"spiritedaway", title:"Spirited Away", episodes:1, genres:["Adventure","Fantasy","Movie"], synopsis:"Gadis kecil terjebak di dunia roh dan harus bekerja di pemandian ajaib demi menyelamatkan orang tuanya." },
+  { id:"princessmononoke", title:"Princess Mononoke", episodes:1, genres:["Action","Adventure","Fantasy","Movie"], synopsis:"Pangeran terkutuk berusaha mendamaikan konflik antara manusia dan roh hutan yang murka." },
+  { id:"howlsmovingcastle", title:"Howl's Moving Castle", episodes:1, genres:["Adventure","Fantasy","Movie","Romance"], synopsis:"Gadis yang dikutuk menjadi nenek tua mencari cara mematahkan sihir bersama penyihir misterius Howl." },
+  { id:"grave", title:"Grave of the Fireflies", episodes:1, genres:["Drama","Historical","Movie","War"], synopsis:"Dua kakak beradik berjuang bertahan hidup di tengah kehancuran Jepang pada akhir Perang Dunia II." },
+  { id:"perfectblue", title:"Perfect Blue", episodes:1, genres:["Psychological","Suspense","Movie"], synopsis:"Mantan idol yang beralih jadi aktris diteror oleh penguntit yang mengaburkan batas realita dan khayalan." },
+  { id:"akira", title:"Akira", episodes:1, genres:["Action","Sci-Fi","Movie"], synopsis:"Neo-Tokyo dilanda kekacauan usai seorang remaja mendapat kekuatan psikis luar biasa dari eksperimen rahasia." },
+  { id:"ghostinshellmovie", title:"Ghost in the Shell", episodes:1, genres:["Action","Sci-Fi","Movie"], synopsis:"Cyborg agen khusus memburu hacker misterius yang mempertanyakan batas antara manusia dan mesin." },
+  { id:"gundam0079", title:"Mobile Suit Gundam", episodes:43, genres:["Action","Drama","Mecha","Military"], synopsis:"Perang antara Bumi dan koloni luar angkasa melahirkan pilot muda yang mengubah jalannya sejarah." },
+  { id:"gundamsEED", title:"Mobile Suit Gundam SEED", episodes:50, genres:["Action","Drama","Mecha","Military"], synopsis:"Konflik antara manusia alami dan yang direkayasa genetik memicu perang mecha berskala besar." },
+  { id:"codegeassR2", title:"Code Geass: Lelouch of the Rebellion R2", episodes:25, genres:["Action","Drama","Mecha"], synopsis:"Kelanjutan perjuangan Lelouch memimpin pemberontakan demi menciptakan dunia yang lebih baik untuk adiknya." },
+  { id:"fullmetalalchemistbrotherhood2", title:"Fullmetal Alchemist: The Sacred Star of Milos", episodes:1, genres:["Action","Adventure","Fantasy","Movie"], synopsis:"Edward dan Alphonse terlibat konflik antar suku yang berkaitan dengan alkemi terlarang." },
+  { id:"onepieceMovie", title:"One Piece Film: Red", episodes:1, genres:["Action","Adventure","Comedy","Movie"], synopsis:"Konser penyanyi legendaris Uta berubah kacau saat rahasia masa lalunya dengan Luffy terungkap." },
+  { id:"demonslayermovie", title:"Demon Slayer: Mugen Train", episodes:1, genres:["Action","Historical","Movie","Supernatural"], synopsis:"Tanjiro dan Hashira Api menumpang kereta yang disusupi iblis pengendali mimpi berbahaya." },
+  { id:"jujutsukaisen0", title:"Jujutsu Kaisen 0", episodes:1, genres:["Action","Fantasy","Movie","School"], synopsis:"Siswa yang dihantui kutukan cinta masa kecilnya masuk sekolah jujutsu untuk belajar mengendalikan kekuatannya." },
+  { id:"nausicaa", title:"Nausicaä of the Valley of the Wind", episodes:1, genres:["Adventure","Fantasy","Movie"], synopsis:"Putri kerajaan kecil berusaha mendamaikan manusia dengan hutan beracun penuh makhluk raksasa." },
+  { id:"laputa", title:"Castle in the Sky", episodes:1, genres:["Adventure","Fantasy","Movie"], synopsis:"Dua anak mencari kastil terbang legendaris yang menyimpan teknologi kuno luar biasa." },
+  { id:"ponyo", title:"Ponyo", episodes:1, genres:["Adventure","Fantasy","Movie","Kids"], synopsis:"Ikan ajaib yang ingin menjadi manusia menjalin persahabatan dengan seorang anak laki-laki di tepi pantai." },
+  { id:"kikidelivery", title:"Kiki's Delivery Service", episodes:1, genres:["Adventure","Fantasy","Movie","Slice of Life"], synopsis:"Penyihir muda memulai hidup mandiri di kota baru dengan membuka jasa antar barang terbang." },
+  { id:"wolfchildren", title:"Wolf Children", episodes:1, genres:["Drama","Fantasy","Movie"], synopsis:"Seorang ibu membesarkan dua anaknya yang setengah serigala sendirian setelah kepergian sang ayah." },
+  { id:"summerwars", title:"Summer Wars", episodes:1, genres:["Adventure","Comedy","Movie","Sci-Fi"], synopsis:"Dunia virtual global diretas dan mengancam dunia nyata, dipertaruhkan lewat permainan kartu keluarga." },
+  { id:"garden_of_words", title:"The Garden of Words", episodes:1, genres:["Drama","Movie","Romance","Slice of Life"], synopsis:"Siswa SMA dan wanita misterius bertemu berulang kali di taman saat hujan turun." },
+  { id:"5cmpersecond", title:"5 Centimeters per Second", episodes:1, genres:["Drama","Movie","Romance"], synopsis:"Kisah cinta jarak jauh yang perlahan renggang seiring waktu dan jarak yang memisahkan dua sejoli." },
+  { id:"colorful", title:"Colorful", episodes:1, genres:["Drama","Fantasy","Movie"], synopsis:"Roh yang mendapat kesempatan kedua menjalani hidup di tubuh remaja yang baru saja mencoba bunuh diri." },
+  { id:"mirai", title:"Mirai", episodes:1, genres:["Drama","Fantasy","Movie","Kids"], synopsis:"Anak laki-laki bertemu adik perempuannya dari masa depan lewat halaman rumah yang ajaib." },
+  { id:"belle", title:"Belle", episodes:1, genres:["Drama","Fantasy","Movie","Music"], synopsis:"Gadis pemalu menemukan suara dan keberanian barunya sebagai penyanyi tenar di dunia virtual U." },
+  { id:"suzumeshimeru", title:"Suzume", episodes:1, genres:["Adventure","Fantasy","Movie"], synopsis:"Gadis remaja menutup pintu-pintu misterius penyebab bencana di seluruh Jepang." },
+  { id:"wheretheveiled", title:"A Whisker Away", episodes:1, genres:["Comedy","Fantasy","Movie","Romance"], synopsis:"Gadis remaja menggunakan topeng ajaib untuk berubah menjadi kucing demi dekat dengan orang yang disukainya." },
+  { id:"cardcaptorclearcard", title:"Cardcaptor Sakura: Clear Card", episodes:22, genres:["Adventure","Magical Sex Shift","Romance"], synopsis:"Sakura menghadapi tantangan kartu baru yang tak berwarna setelah kelulusan SD." },
+  { id:"konosuba2", title:"KonoSuba: God's Blessing on This Wonderful World! 2", episodes:10, genres:["Comedy","Fantasy","Parody"], synopsis:"Kazuma dan timnya menghadapi lebih banyak kekacauan dalam usaha mengalahkan raja iblis." },
+  { id:"overlord2", title:"Overlord II", episodes:13, genres:["Action","Fantasy","Isekai"], synopsis:"Ainz memperluas kekuasaannya sembari menghadapi ancaman dari kerajaan manusia dan ras lain." },
+  { id:"shieldhero2", title:"The Rising of the Shield Hero Season 2", episodes:13, genres:["Action","Adventure","Fantasy"], synopsis:"Naofumi melanjutkan perjalanannya menghadapi gelombang baru dan konspirasi kerajaan." },
+  { id:"tensura2", title:"That Time I Got Reincarnated as a Slime Season 2", episodes:24, genres:["Adventure","Fantasy","Isekai"], synopsis:"Rimuru menghadapi ancaman perang besar yang melibatkan negara-negara manusia dan monster." },
+  { id:"dandadan", title:"Dan Da Dan", episodes:12, genres:["Action","Comedy","Supernatural"], synopsis:"Siswi yang percaya hantu dan siswa yang percaya alien bekerja sama menghadapi ancaman supernatural keduanya." },
+  { id:"kagurabachi", title:"Kagurabachi", episodes:12, genres:["Action","Fantasy","Revenge"], synopsis:"Pandai besi muda mengejar balas dendam menggunakan pedang sihir warisan ayahnya." },
+  { id:"solotour", title:"Solo Camping for Two", episodes:12, genres:["Iyashikei","Slice of Life"], synopsis:"Dua rekan kerja introvert menemukan ketenangan lewat hobi berkemah sendiri-sendiri namun bersama." },
+  { id:"summertimerender", title:"Summer Time Rendering", episodes:25, genres:["Mystery","Supernatural","Suspense"], synopsis:"Pemuda kembali ke pulau kampung halamannya dan menemukan rahasia mengerikan lewat kemampuan mengulang waktu." },
+  { id:"skipandloafer", title:"Skip and Loafer", episodes:12, genres:["Comedy","Romance","School","Slice of Life"], synopsis:"Siswi desa yang serba teratur beradaptasi dengan kehidupan SMA di kota besar Tokyo." },
+  { id:"insomniacsafterschool", title:"Insomniacs After School", episodes:13, genres:["Drama","Romance","School"], synopsis:"Dua siswa penderita insomnia menemukan tempat nyaman untuk tidur bersama di ruang observatorium sekolah." },
+  { id:"thesummerhikaru", title:"The Summer Hikaru Died", episodes:8, genres:["Horror","Supernatural","Drama"], synopsis:"Remaja desa harus menghadapi kenyataan bahwa sahabatnya telah digantikan oleh entitas asing." },
+  { id:"sakamoto", title:"Sakamoto Days", episodes:11, genres:["Action","Comedy"], synopsis:"Mantan pembunuh bayaran terkuat kini menjalani hidup damai sebagai pemilik toko sambil menjaga rahasianya." },
+  { id:"witchwatch", title:"Witch Watch", episodes:24, genres:["Comedy","Fantasy","Romantic Subtext"], synopsis:"Penyihir muda tinggal bersama pengawal setengah ogre-nya sambil menyembunyikan identitas sihirnya di sekolah." },
+  { id:"ranma", title:"Ranma ½", episodes:161, genres:["Action","Comedy","Martial Arts","Romance"], synopsis:"Pendekar bela diri yang berubah jadi wanita saat terkena air dingin menghadapi berbagai kekacauan cinta." },
+  { id:"rurounikenshin", title:"Rurouni Kenshin", episodes:94, genres:["Action","Historical","Romance"], synopsis:"Mantan pembunuh bayaran era Restorasi Meiji bertekad hidup damai tanpa membunuh lagi." },
+  { id:"hellsing", title:"Hellsing", episodes:13, genres:["Action","Horror","Supernatural"], synopsis:"Organisasi rahasia Inggris menggunakan vampir elit untuk memburu makhluk gaib berbahaya." },
+  { id:"hellsingultimate", title:"Hellsing Ultimate", episodes:10, genres:["Action","Horror","Supernatural"], synopsis:"Versi lebih setia manga dari perburuan vampir Alucard melawan organisasi Nazi rahasia." },
+  { id:"gantz", title:"Gantz", episodes:26, genres:["Action","Gore","Sci-Fi"], synopsis:"Orang-orang yang baru meninggal dipaksa berburu alien mematikan lewat bola misterius bernama Gantz." },
+  { id:"btoomactually", title:"Terra Formars", episodes:13, genres:["Action","Horror","Sci-Fi"], synopsis:"Misi kolonisasi Mars berubah jadi pertempuran hidup mati melawan kecoa raksasa hasil mutasi." },
+  { id:"godeater", title:"God Eater", episodes:13, genres:["Action","Fantasy","Sci-Fi"], synopsis:"Prajurit khusus menggunakan senjata hidup untuk melawan monster raksasa pemusnah manusia." },
+  { id:"rahxephon", title:"RahXephon", episodes:26, genres:["Drama","Mecha","Sci-Fi"], synopsis:"Remaja menemukan dirinya adalah pilot ditakdirkan mecha misterius saat kotanya diserang makhluk asing." },
+  { id:"martiansuccessor", title:"Martian Successor Nadesico", episodes:26, genres:["Comedy","Mecha","Parody","Sci-Fi"], synopsis:"Kru kapal perang sipil yang terobsesi anime melawan invasi alien dari Jupiter." },
+  { id:"zoids", title:"Zoids: Chaotic Century", episodes:67, genres:["Action","Adventure","Mecha"], synopsis:"Anak yatim piatu menemukan mecha kuno dan terseret konflik antar bangsa yang menggunakan Zoids sebagai senjata." },
+  { id:"btooomagain2", title:"Texhnolyze", episodes:22, genres:["Psychological","Sci-Fi","Cyberpunk"], synopsis:"Kota bawah tanah yang membusuk menjadi latar konflik kekuasaan dan modifikasi tubuh manusia." },
+  { id:"welcometodemonschool", title:"Welcome to Demon School! Iruma-kun", episodes:23, genres:["Comedy","Fantasy","School"], synopsis:"Anak manusia yang dijual ke iblis oleh orang tuanya justru menjadi murid favorit di sekolah iblis." },
+  { id:"theapothecarydiaries", title:"The Apothecary Diaries", episodes:24, genres:["Drama","Historical","Mystery"], synopsis:"Ahli obat muda yang bekerja di istana memecahkan berbagai misteri medis dengan pengetahuan farmakologinya." },
+  { id:"bungoustraydogs", title:"Bungo Stray Dogs", episodes:39, genres:["Action","Comedy","Mystery","Supernatural"], synopsis:"Agensi detektif rahasia dengan kekuatan supernatural terinspirasi nama sastrawan menyelesaikan kasus-kasus aneh." },
+  { id:"dgray2", title:"D.Frag!", episodes:12, genres:["Comedy","Harem","Supernatural"], synopsis:"Siswa berandalan terjebak dengan klub sekolah misterius berkekuatan gaib." },
+  { id:"assassinationclassroom2", title:"Assassination Classroom Season 2", episodes:25, genres:["Action","Comedy","School"], synopsis:"Kelas 3-E melanjutkan misi membunuh guru mereka sebelum tenggat waktu peledakan Bumi tiba." },
+  { id:"blackclovermovie", title:"Black Clover: Sword of the Wizard King", episodes:1, genres:["Action","Fantasy","Movie"], synopsis:"Asta dan Yuno menghadapi ancaman kuno yang mengancam seluruh kerajaan sihir." },
+  { id:"narutomovie", title:"Naruto Shippuden: The Movie", episodes:1, genres:["Action","Adventure","Fantasy","Movie"], synopsis:"Naruto ditugaskan melindungi pendeta yang diincar oleh organisasi misterius bernama Akatsuki." },
+  { id:"dragonballsuperbroly", title:"Dragon Ball Super: Broly", episodes:1, genres:["Action","Adventure","Martial Arts","Movie"], synopsis:"Goku dan Vegeta menghadapi Saiyan legendaris Broly yang kekuatannya di luar nalar." },
+  { id:"jujutsukaisen2", title:"Jujutsu Kaisen Season 2", episodes:23, genres:["Action","Fantasy","School"], synopsis:"Kisah masa lalu Gojo dan Geto terungkap sebelum insiden Shibuya yang mengguncang dunia jujutsu." },
+  { id:"chainsawman2", title:"Chainsaw Man: Reze Arc", episodes:1, genres:["Action","Fantasy","Movie"], synopsis:"Denji bertemu gadis misterius bernama Reze yang membawa bahaya tersembunyi baginya." },
+  { id:"spy2", title:"Spy x Family Season 2", episodes:12, genres:["Action","Comedy","Childcare"], synopsis:"Keluarga Forger melanjutkan misi rahasia sambil menjaga kehangatan keluarga palsu mereka." },
+  { id:"horimiya2", title:"Horimiya: The Missing Pieces", episodes:13, genres:["Comedy","Romance","School"], synopsis:"Cerita tambahan mengisi celah kisah cinta Hori dan Miyamura yang belum terceritakan." },
+  { id:"tokyorevengers2", title:"Tokyo Revengers: Christmas Showdown", episodes:13, genres:["Action","Drama","Time Travel"], synopsis:"Takemichi kembali ke masa lalu untuk menghadapi konflik antar geng yang lebih besar." },
+  { id:"dansaikyo", title:"The Strongest Sage With the Weakest Crest", episodes:12, genres:["Action","Fantasy","Isekai"], synopsis:"Penyihir yang lahir dengan lambang terlemah justru menguasai semua elemen sihir dengan sempurna." },
+  { id:"newgamemoviep", title:"New Game!", episodes:12, genres:["Comedy","Slice of Life","Workplace"], synopsis:"Lulusan SMA memulai karier sebagai desainer karakter di studio game impiannya." },
+  { id:"shirobako", title:"Shirobako", episodes:24, genres:["Comedy","Drama","Workplace"], synopsis:"Sekelompok teman SMA berjuang mewujudkan mimpi membuat anime di industri yang penuh tantangan." },
+  { id:"hyouka", title:"Hyouka", episodes:22, genres:["Mystery","School","Slice of Life"], synopsis:"Siswa yang malas terpaksa memecahkan berbagai misteri kecil di klub sastra klasik sekolahnya." },
+  { id:"hibike", title:"Sound! Euphonium", episodes:13, genres:["Drama","Music","School"], synopsis:"Siswi trompet berusaha bangkit dari trauma masa lalu lewat klub band sekolah barunya." },
+  { id:"liz", title:"Liz and the Blue Bird", episodes:1, genres:["Drama","Movie","Music","School"], synopsis:"Dua sahabat pemain musik menghadapi perpisahan yang tak terelakkan menjelang kelulusan." },
+  { id:"k_returns", title:"K", episodes:13, genres:["Action","Fantasy","Supernatural"], synopsis:"Tujuh raja dengan kekuatan berbeda terlibat konflik yang mengancam keseimbangan kota." },
+  { id:"noragami", title:"Noragami", episodes:12, genres:["Action","Adventure","Supernatural"], synopsis:"Dewa kecil tanpa kuil berusaha mendapatkan pengikut dengan menyelesaikan berbagai permintaan aneh." },
+  { id:"magi", title:"Magi: The Labyrinth of Magic", episodes:25, genres:["Action","Adventure","Fantasy"], synopsis:"Anak ajaib dengan kekuatan sihir luar biasa berpetualang menaklukkan labirin harta karun raksasa." },
+  { id:"blackbulletseries", title:"Black Bullet", episodes:13, genres:["Action","Sci-Fi","Fantasy"], synopsis:"Manusia setengah parasit bekerja sama dengan pasangan sipil untuk melawan wabah monster." },
+  { id:"shinsekai", title:"Shinsekai Yori", episodes:25, genres:["Drama","Fantasy","Horror","Psychological"], synopsis:"Anak-anak berkekuatan psikis di masa depan menemukan rahasia gelap masyarakat utopis mereka." },
+  { id:"kokoro_connect", title:"Kokoro Connect", episodes:13, genres:["Comedy","Drama","Psychological"], synopsis:"Anggota klub budaya secara misterius mulai bertukar tubuh dan menyingkap rahasia satu sama lain." },
+  { id:"gj_bu", title:"GJ Club", episodes:12, genres:["Comedy","School","Slice of Life"], synopsis:"Lima siswa menghabiskan waktu santai bersama di ruang klub tanpa kegiatan resmi." },
+  { id:"hataraku", title:"The Devil is a Part-Timer!", episodes:13, genres:["Comedy","Fantasy","Isekai"], synopsis:"Raja iblis yang terdampar di Tokyo modern terpaksa bekerja paruh waktu di restoran cepat saji." },
+  { id:"gate", title:"Gate: Thus the JSDF Fought There!", episodes:24, genres:["Action","Adventure","Fantasy","Military"], synopsis:"Gerbang misterius muncul di Tokyo menghubungkan dunia modern dengan dunia fantasi penuh monster." },
+  { id:"konjikinogash", title:"Zatch Bell!", episodes:150, genres:["Action","Comedy","Fantasy"], synopsis:"Anak iblis kecil dan partner manusianya bertarung dalam turnamen penentu raja iblis berikutnya." },
+  { id:"dgraymanhallow", title:"D.Gray-man Hallow", episodes:13, genres:["Action","Fantasy","Supernatural"], synopsis:"Kelanjutan kisah exorcist Allen Walker menghadapi ancaman baru dari Millennium Earl." },
+  { id:"yowamushipedal", title:"Yowamushi Pedal", episodes:38, genres:["Sports","Comedy"], synopsis:"Otaku pecinta anime menemukan bakat terpendamnya sebagai pembalap sepeda climber ulung." },
+  { id:"diamondnoace", title:"Ace of Diamond", episodes:75, genres:["Sports","Comedy","Drama"], synopsis:"Pitcher SMP biasa berjuang meraih posisi reguler di sekolah bisbol elite penuh talenta." },
+  { id:"kurokobasket2", title:"Kuroko's Basketball Season 2", episodes:25, genres:["Comedy","Sports"], synopsis:"Seirin melanjutkan perjalanan mereka menghadapi anggota Generasi Keajaiban lainnya satu per satu." },
+  { id:"kurokobasket3", title:"Kuroko's Basketball Season 3", episodes:25, genres:["Comedy","Sports"], synopsis:"Puncak turnamen musim dingin mempertemukan Seirin dengan lawan-lawan terkuat mereka." },
+  { id:"free2", title:"Free! Eternal Summer", episodes:13, genres:["Sports","Slice of Life"], synopsis:"Klub renang Iwatobi menghadapi tantangan baru menjelang kelulusan para anggota seniornya." },
+  { id:"haikyuu2", title:"Haikyuu!! Second Season", episodes:25, genres:["Comedy","Sports"], synopsis:"Karasuno berlatih intensif menghadapi turnamen antar sekolah yang lebih ketat." },
+  { id:"haikyuu3", title:"Haikyuu!! Third Season", episodes:10, genres:["Comedy","Sports"], synopsis:"Karasuno akhirnya bertanding di turnamen nasional yang telah lama mereka impikan." },
+  { id:"blueperiod", title:"Blue Period", episodes:12, genres:["Drama","School"], synopsis:"Siswa SMA yang biasa-biasa saja menemukan gairah hidupnya lewat dunia seni lukis." },
+  { id:"kageki_shojo", title:"Kageki Shojo!!", episodes:12, genres:["Drama","Performing Arts","School"], synopsis:"Dua siswi dengan masa lalu berbeda bersaing masuk sekolah teater musikal wanita elite." },
+  { id:"shouwagenroku", title:"Shouwa Genroku Rakugo Shinju", episodes:13, genres:["Drama","Historical","Performing Arts"], synopsis:"Mantan narapidana belajar seni bercerita rakugo dari maestro terakhir yang tersisa." },
+  { id:"thegirlwholeap", title:"The Girl Who Leapt Through Time", episodes:1, genres:["Drama","Movie","Romance","Sci-Fi"], synopsis:"Siswi SMA menemukan kemampuan melompat waktu dan menggunakannya untuk memperbaiki kesalahan sehari-hari." },
+  { id:"penguinhighway", title:"Penguin Highway", episodes:1, genres:["Adventure","Comedy","Movie","Sci-Fi"], synopsis:"Anak SD menyelidiki fenomena penguin misterius yang tiba-tiba muncul di kota kecilnya." },
+  { id:"maquia", title:"Maquia: When the Promised Flower Blooms", episodes:1, genres:["Drama","Fantasy","Movie"], synopsis:"Gadis abadi dari suku terasing membesarkan anak manusia yang ditemukannya di reruntuhan perang." },
+  { id:"ancientmagus", title:"The Ancient Magus' Bride", episodes:24, genres:["Drama","Fantasy","Romance"], synopsis:"Gadis yang dijual dalam lelang menjadi murid sekaligus calon pengantin penyihir bertopeng tengkorak." },
+  { id:"magireco", title:"Magia Record", episodes:23, genres:["Action","Drama","Mahou Shoujo"], synopsis:"Gadis penyihir menyelidiki kota misterius tempat gadis penyihir yang hilang berkumpul." },
+  { id:"sonoisu", title:"So I'm a Spider, So What?", episodes:24, genres:["Action","Comedy","Isekai"], synopsis:"Siswi yang meninggal terlahir kembali sebagai laba-laba di dungeon penuh monster mematikan." },
+  { id:"plunderer", title:"Plunderer", episodes:13, genres:["Action","Fantasy"], synopsis:"Dunia di mana angka di atas kepala setiap orang menentukan nasib mereka menjadi latar petualangan penuh aksi." },
+  { id:"kingsraid", title:"King's Raid: Successors of the Will", episodes:12, genres:["Action","Adventure","Fantasy"], synopsis:"Sekelompok pahlawan dari kerajaan berbeda bersatu melawan kebangkitan kekuatan jahat kuno." },
+  { id:"thefablecoolguy", title:"The Fable", episodes:12, genres:["Action","Comedy","Crime"], synopsis:"Pembunuh bayaran legendaris dipaksa hidup normal selama setahun tanpa membunuh siapa pun." },
+  { id:"terrorinresonance", title:"Terror in Resonance", episodes:11, genres:["Drama","Mystery","Thriller"], synopsis:"Dua remaja misterius melancarkan serangkaian teror di Tokyo demi mengungkap kebenaran masa lalu mereka." },
+  { id:"gleipnir", title:"Gleipnir", episodes:13, genres:["Action","Ecchi","Supernatural"], synopsis:"Siswa yang bisa berubah jadi monster bekerja sama dengan gadis misterius memburu koin berbahaya." },
+  { id:"callofthenight", title:"Call of the Night", episodes:13, genres:["Comedy","Romance","Supernatural"], synopsis:"Remaja insomnia berteman dengan vampir remaja dan mempertimbangkan menjadi vampir untuk menghindari sekolah." },
+  { id:"dyingfeeling", title:"The Dangers in My Heart", episodes:13, genres:["Comedy","Romance","School"], synopsis:"Siswa introvert dengan pikiran gelap diam-diam menaruh hati pada siswi populer di kelasnya." },
+  { id:"mydressupdarling", title:"My Dress-Up Darling", episodes:12, genres:["Comedy","Romance","School"], synopsis:"Siswa pembuat kostum boneka hina membantu siswi populer mewujudkan kostum karakter idamannya." },
+  { id:"aharenwasan", title:"Aharen-san wa Hakarenai", episodes:12, genres:["Comedy","Romantic Subtext","School"], synopsis:"Siswa pendiam berusaha memahami teman sebangkunya yang sulit ditebak jarak sosialnya." },
+  { id:"tomonaguypunch", title:"Tomo-chan is a Girl!", episodes:12, genres:["Comedy","Romance","School"], synopsis:"Gadis tomboy berusaha membuat sahabat masa kecilnya sadar bahwa dirinya seorang perempuan." },
+  { id:"shikimorisnotjustcute", title:"Shikimori's Not Just a Cutie", episodes:12, genres:["Comedy","Romance","School"], synopsis:"Siswa yang sering sial dilindungi pacarnya yang berubah keren saat dibutuhkan." },
+  { id:"kanojomotomodachi", title:"Kanojo, Okarishimasu", episodes:24, genres:["Comedy","Romance"], synopsis:"Mahasiswa yang disakiti mantan pacar menyewa pacar dari aplikasi kencan yang ternyata rumit." },
+  { id:"classroomcrisis", title:"Classroom☆Crisis", episodes:13, genres:["Drama","Sci-Fi"], synopsis:"Siswa divisi pengembangan luar angkasa menghadapi konspirasi perusahaan yang melibatkan keluarganya sendiri." },
+  { id:"hensuki", title:"Hensuki: Are You Willing to Fall in Love with a Pervert", episodes:12, genres:["Comedy","Harem","Romance"], synopsis:"Siswa mencari gadis anonim yang mengaku menyukainya lewat surat misterius." },
+  { id:"saikiK", title:"The Disastrous Life of Saiki K.", episodes:120, genres:["Comedy","Supernatural"], synopsis:"Siswa berkekuatan psikis luar biasa hanya ingin menjalani hidup normal tanpa memakai kekuatannya." },
+  { id:"gekkanshoujo", title:"Monthly Girls' Nozaki-kun", episodes:12, genres:["Comedy","Romance","School"], synopsis:"Siswi yang menyatakan cinta malah direkrut menjadi asisten mangaka shoujo terkenal di sekolahnya." },
+  { id:"teasingmasternagatoro", title:"Don't Toy with Me, Miss Nagatoro", episodes:12, genres:["Comedy","Romance","School"], synopsis:"Siswa introvert terus digoda oleh juniornya yang jahil namun diam-diam menyukainya." },
+  { id:"myloveaffairs", title:"My Love Story!!", episodes:24, genres:["Comedy","Romance","School"], synopsis:"Remaja bertubuh besar dan berwajah sangar akhirnya menemukan cinta pertamanya yang tulus." },
+  { id:"blend_s", title:"Blend S", episodes:12, genres:["Comedy","Workplace"], synopsis:"Gadis yang wajahnya terlihat galak bekerja di kafe unik dengan tema kepribadian berbeda tiap pelayan." },
+  { id:"workingbuddies", title:"Working!!", episodes:13, genres:["Comedy","Slice of Life","Workplace"], synopsis:"Siswa SMA bekerja paruh waktu di restoran keluarga bersama rekan kerja unik dan eksentrik." },
+  { id:"gabrieldropout", title:"Gabriel DropOut", episodes:12, genres:["Comedy","Supernatural"], synopsis:"Malaikat yang dikirim ke Bumi malah kecanduan game online dan melupakan tugasnya." },
+  { id:"hellsparadise", title:"Hell's Paradise", episodes:13, genres:["Action","Fantasy","Historical"], synopsis:"Algojo terhukum mati dikirim ke pulau terlarang demi mencari ramuan keabadian sebagai syarat pengampunan." },
+  { id:"sousounofrieren2", title:"Frieren: Beyond Journey's End Season 2", episodes:12, genres:["Adventure","Drama","Fantasy"], synopsis:"Frieren melanjutkan perjalanannya menuju negeri para peri sambil mengenang rekan-rekan lamanya." },
+  { id:"blueexorcistshimane", title:"Blue Exorcist: Shimane Illuminati Saga", episodes:13, genres:["Action","Fantasy","Supernatural"], synopsis:"Rin dan teman-temannya menghadapi organisasi rahasia Illuminati yang mengincar kekuatan iblis." },
+  { id:"thehero", title:"Reincarnated as the Enemy Prince's Bride", episodes:12, genres:["Fantasy","Isekai","Romance"], synopsis:"Wanita yang terlahir kembali sebagai tokoh antagonis berusaha mengubah takdir buruknya." },
+  { id:"sugarapplefairytale", title:"Sugar Apple Fairy Tale", episodes:12, genres:["Adventure","Fantasy","Romance"], synopsis:"Gadis pembuat gula-gula peri melakukan perjalanan berbahaya demi memenuhi impian mendiang ibunya." },
+  { id:"witchcraftworks", title:"Witchcraft Works", episodes:12, genres:["Action","Comedy","Fantasy"], synopsis:"Siswa biasa ternyata dilindungi oleh penyihir kuat yang menjadi teman sekelasnya sendiri." },
+  { id:"theirisdungeon", title:"The Dungeon of Black Company", episodes:12, genres:["Comedy","Fantasy","Isekai"], synopsis:"Pengusaha licik terjebak di dunia fantasi dan malah membangun bisnis eksploitatif menggunakan monster." },
+];
+
+
+// ============================================================
+// KOLEKSI TAMBAHAN 2 — anime populer lain (batch berikutnya)
+// ============================================================
+const ANIME_LIBRARY_3 = [
+  { id:"boruto", title:"Boruto: Naruto Next Generations", episodes:293, genres:["Action","Adventure","Fantasy"], synopsis:"Generasi baru ninja Konoha, dipimpin putra Naruto, menghadapi ancaman yang berbeda dari masa ayah mereka." },
+  { id:"owarinoseraph", title:"Seraph of the End", episodes:24, genres:["Action","Fantasy","Horror"], synopsis:"Manusia yang tersisa hidup di bawah kekuasaan vampir setelah wabah misterius memusnahkan hampir seluruh orang dewasa." },
+  { id:"kizumonogatari", title:"Kizumonogatari", episodes:1, genres:["Action","Mystery","Supernatural","Movie"], synopsis:"Kisah awal seorang siswa SMA sebelum insiden vampir yang mengubah hidupnya, bagian dari semesta Monogatari." },
+  { id:"toyoureternity", title:"To Your Eternity", episodes:20, genres:["Adventure","Drama","Fantasy"], synopsis:"Entitas abadi tanpa wujud tetap berpindah dari satu bentuk ke bentuk lain sambil mempelajari arti kehidupan dan kehilangan." },
+  { id:"orange", title:"Orange", episodes:13, genres:["Drama","Romance","Sci-Fi"], synopsis:"Surat dari masa depan mengubah keputusan sekelompok siswa SMA demi menyelamatkan teman baru mereka." },
+  { id:"charlotte", title:"Charlotte", episodes:13, genres:["Drama","Supernatural"], synopsis:"Remaja dengan kekuatan supernatural aneh direkrut ke sekolah khusus untuk mengendalikan kemampuan mereka." },
+  { id:"dragonmaid", title:"Miss Kobayashi's Dragon Maid", episodes:13, genres:["Comedy","Fantasy","Slice of Life"], synopsis:"Naga berwujud pelayan tinggal bersama wanita kantoran yang menyelamatkannya, membawa kekacauan penuh tawa." },
+  { id:"isekaiojisan", title:"Isekai Ojisan", episodes:12, genres:["Comedy","Fantasy","Isekai"], synopsis:"Seorang paman yang koma 17 tahun bangun dengan cerita bahwa ia sempat terdampar di dunia fantasi." },
+  { id:"tsukigakirei", title:"Tsuki ga Kirei", episodes:12, genres:["Drama","Romance","School"], synopsis:"Dua siswa pemalu perlahan saling jatuh cinta lewat pesan singkat di tahun terakhir SMP mereka." },
+  { id:"kemonofriends", title:"Kemono Friends", episodes:12, genres:["Adventure","Iyashikei","Kids"], synopsis:"Gadis tanpa ingatan menjelajah taman safari raksasa bersama teman-teman berwujud hewan yang telah berubah manusia." },
+  { id:"shirokuma", title:"Polar Bear Cafe", episodes:50, genres:["Comedy","Iyashikei","Slice of Life"], synopsis:"Kafe unik dikelola beruang kutub jadi tempat nongkrong santai berbagai hewan dan manusia di kota." },
+  { id:"gyakutensaiban", title:"Ace Attorney", episodes:24, genres:["Comedy","Detective","Mystery"], synopsis:"Pengacara pembela muda memecahkan kasus pengadilan pelik dengan bukti tak terduga dan lawan licik." },
+  { id:"kumakumakuma", title:"Kuma Kuma Kuma Bear", episodes:12, genres:["Adventure","Comedy","Isekai"], synopsis:"Gadis introvert masuk dunia game VR dengan kostum beruang yang ternyata memberinya kekuatan luar biasa." },
+  { id:"byrhegrace", title:"By the Grace of the Gods", episodes:12, genres:["Fantasy","Isekai","Iyashikei"], synopsis:"Pria yang terlahir kembali di dunia fantasi memilih hidup damai sambil membantu warga desa dengan sihirnya." },
+  { id:"artemanga", title:"Arte", episodes:13, genres:["Drama","Historical"], synopsis:"Bangsawan muda Renaisans Italia berjuang menjadi pelukis di dunia yang didominasi laki-laki." },
+  { id:"caroletuesday", title:"Carole & Tuesday", episodes:24, genres:["Drama","Music","Sci-Fi"], synopsis:"Dua gadis dengan latar belakang berbeda membentuk duo musik di kota Mars masa depan." },
+  { id:"shamanking", title:"Shaman King", episodes:64, genres:["Action","Adventure","Fantasy"], synopsis:"Dukun muda berteman dengan roh samurai bertekad memenangkan turnamen dukun demi menjadi raja dukun." },
+  { id:"edensZero", title:"Eden's Zero", episodes:29, genres:["Action","Adventure","Sci-Fi"], synopsis:"Anak yang dibesarkan robot di kota taman hiburan berpetualang ke luar angkasa mencari sahabat baru." },
+  { id:"radiant", title:"Radiant", episodes:42, genres:["Action","Adventure","Fantasy"], synopsis:"Pemburu monster muda mencari asal wabah yang mengubah manusia jadi monster demi menghentikannya selamanya." },
+  { id:"blackfoxmovie", title:"Black Fox", episodes:1, genres:["Action","Martial Arts","Movie"], synopsis:"Pewaris dojo bela diri mengejar balas dendam atas pembunuhan keluarganya oleh perusahaan farmasi jahat." },
+  { id:"kidsontheslope", title:"Kids on the Slope", episodes:12, genres:["Drama","Music","Slice of Life"], synopsis:"Siswa pindahan yang kaku menemukan kebebasan lewat musik jazz bersama teman baru yang eksentrik." },
+  { id:"bantorra", title:"The Book of Bantorra", episodes:27, genres:["Action","Adventure","Fantasy"], synopsis:"Perpustakaan rahasia menyimpan jiwa orang mati dalam bentuk buku, dijaga oleh pustakawan berkekuatan khusus." },
+  { id:"senyuu", title:"Senyuu.", episodes:12, genres:["Adventure","Comedy","Fantasy","Parody"], synopsis:"Parodi kisah pahlawan fantasi klasik dengan gaya komedi absurd dan animasi minimalis." },
+  { id:"tanakakun", title:"Tanaka-kun is Always Listless", episodes:12, genres:["Comedy","School","Slice of Life"], synopsis:"Siswa paling malas di sekolah berusaha keras untuk tidak melakukan apa-apa, dibantu sahabatnya yang sabar." },
+  { id:"slowstart", title:"Slow Start", episodes:12, genres:["Comedy","School","Slice of Life"], synopsis:"Siswi yang tertunda masuk SMA karena sakit berusaha menyesuaikan diri dengan teman-teman baru yang lebih muda." },
+  { id:"asobiasobase", title:"Asobi Asobase", episodes:12, genres:["Comedy","School"], synopsis:"Tiga siswi SMP menciptakan permainan konyol mereka sendiri di klub sekolah yang aneh." },
+  { id:"urusei", title:"Urusei Yatsura", episodes:195, genres:["Comedy","Romance","Sci-Fi"], synopsis:"Remaja bermasalah terikat pertunangan dengan gadis alien setelah kalah dalam permainan tag antariksa." },
+  { id:"patlabor", title:"Patlabor: The Mobile Police", episodes:47, genres:["Mecha","Police","Sci-Fi"], synopsis:"Unit kepolisian robot raksasa menangani kejahatan berteknologi tinggi di Tokyo masa depan dekat." },
+  { id:"recordofragnarok", title:"Record of Ragnarok", episodes:17, genres:["Action","Fantasy"], synopsis:"Perwakilan umat manusia bertarung melawan dewa-dewa demi menentukan nasib keberlangsungan manusia." },
+  { id:"drstone2", title:"Dr. Stone: Stone Wars", episodes:11, genres:["Adventure","Comedy","Sci-Fi"], synopsis:"Kerajaan Sains menghadapi Kerajaan Kekuatan dalam perang tanpa korban jiwa demi merebut kembali peradaban." },
+  { id:"drstone3", title:"Dr. Stone: New World", episodes:11, genres:["Adventure","Comedy","Sci-Fi"], synopsis:"Senku dan kawan-kawan berlayar mencari sumber asli sinar yang membatukan seluruh umat manusia." },
+  { id:"yashahime", title:"Yashahime: Princess Half-Demon", episodes:24, genres:["Action","Adventure","Fantasy"], synopsis:"Putri-putri dari Sesshomaru dan sahabat Inuyasha menjelajah waktu untuk mengungkap misteri masa lalu." },
+  { id:"orientanime", title:"Orient", episodes:22, genres:["Action","Adventure","Fantasy"], synopsis:"Dua sahabat masa kecil berpisah jalan sebelum bersatu kembali sebagai pejuang melawan iblis yang menguasai daratan." },
+  { id:"classroomelite2", title:"Classroom of the Elite Season 2", episodes:13, genres:["Drama","Psychological","School"], synopsis:"Persaingan antar kelas semakin ketat saat rahasia sistem sekolah elite mulai terungkap sedikit demi sedikit." },
+  { id:"classroomelite3", title:"Classroom of the Elite Season 3", episodes:13, genres:["Drama","Psychological","School"], synopsis:"Ayanokoji menghadapi ancaman baru yang mengincar posisinya sebagai murid paling misterius di angkatannya." },
+  { id:"mha2", title:"My Hero Academia Season 2", episodes:25, genres:["Action","School","Super Power"], synopsis:"Turnamen olahraga sekolah pahlawan mempertemukan Deku dengan rival-rival barunya yang berbakat." },
+  { id:"mha3", title:"My Hero Academia Season 3", episodes:25, genres:["Action","School","Super Power"], synopsis:"Kamp pelatihan musim panas berubah jadi pertempuran hidup mati melawan Liga Penjahat." },
+  { id:"mha4", title:"My Hero Academia Season 4", episodes:25, genres:["Action","School","Super Power"], synopsis:"Deku dan teman-temannya menghadapi konspirasi besar yang melibatkan yakuza dan kekuatan terlarang." },
+  { id:"kingdomanime", title:"Kingdom", episodes:39, genres:["Action","Historical","Military"], synopsis:"Yatim piatu bermimpi menjadi jenderal terhebat di tengah era Negara-Negara Berperang Tiongkok kuno." },
+  { id:"dbzkai", title:"Dragon Ball Z Kai", episodes:167, genres:["Action","Adventure","Martial Arts"], synopsis:"Versi edit ulang Dragon Ball Z dengan alur cerita lebih ringkas mengikuti manga aslinya." },
+  { id:"bookwormanime", title:"Ascendance of a Bookworm", episodes:39, genres:["Drama","Fantasy","Isekai"], synopsis:"Pencinta buku yang terlahir kembali di dunia tanpa percetakan bertekad menciptakan buku dengan caranya sendiri." },
+  { id:"hataage", title:"Hataage! Kemono Michi", episodes:12, genres:["Action","Comedy","Isekai"], synopsis:"Pegulat profesional yang terpanggil ke dunia fantasi lebih memilih membuka toko hewan peliharaan." },
+  { id:"tondemoskill", title:"Tondemo Skill de Isekai Hourou Meshi", episodes:12, genres:["Fantasy","Gourmet","Isekai"], synopsis:"Pemuda tersesat di dunia lain bertahan hidup dengan kemampuan memasak ajaib dari internet." },
+  { id:"centaurworld", title:"Centaur no Nayami", episodes:12, genres:["Comedy","Slice of Life","Supernatural"], synopsis:"Kehidupan sehari-hari siswi centaur dan teman-teman makhluk setengah manusia lainnya di sekolah." },
+  { id:"shokugekinosoma", title:"Food Wars! Shokugeki no Soma", episodes:24, genres:["Comedy","Gourmet"], synopsis:"Calon koki muda menghadapi kompetisi memasak ketat di akademi kuliner paling elite di negeri itu." },
+  { id:"shokugekinosoma2", title:"Food Wars! Shokugeki no Soma: The Second Plate", episodes:13, genres:["Comedy","Gourmet"], synopsis:"Soma menghadapi babak eliminasi baru yang mengancam masa depannya di akademi kuliner." },
+  { id:"kenganomega", title:"Kengan Omega", episodes:20, genres:["Action","Combat Sports","Martial Arts"], synopsis:"Kelanjutan turnamen petarung bawah tanah dengan petarung-petarung baru yang lebih ganas." },
+  { id:"gridman", title:"SSSS.Gridman", episodes:12, genres:["Action","Mecha","Sci-Fi"], synopsis:"Siswa kehilangan ingatan menemukan dirinya menyatu dengan pahlawan raksasa untuk melawan monster kaiju." },
+  { id:"dynazenon", title:"SSSS.Dynazenon", episodes:12, genres:["Action","Mecha","Sci-Fi"], synopsis:"Sekelompok remaja tak sengaja mengendalikan mecha raksasa untuk melawan monster yang muncul di kota mereka." },
+  { id:"talentless", title:"The Misfit of Demon King Academy", episodes:13, genres:["Action","Fantasy","Isekai"], synopsis:"Raja iblis terkuat bereinkarnasi 2000 tahun kemudian dan masuk akademi sihir sebagai siswa biasa." },
+  { id:"cautioushero", title:"Cautious Hero", episodes:12, genres:["Comedy","Fantasy","Isekai"], synopsis:"Pahlawan super hati-hati sampai berlebihan direkrut dewi untuk menyelamatkan dunia dari monster." },
+  { id:"kurokobasketmovie", title:"Kuroko's Basketball: Last Game", episodes:1, genres:["Comedy","Sports","Movie"], synopsis:"Tim gabungan mantan Generasi Keajaiban menghadapi tim misterius dari Amerika dalam pertandingan eksibisi." },
+  { id:"assassinspride", title:"Assassins Pride", episodes:24, genres:["Action","Fantasy"], synopsis:"Pembunuh bayaran ditugaskan melindungi sekaligus melatih murid bangsawan yang dianggap tak berbakat sihir." },
+  { id:"worldsendharem", title:"World's End Harem", episodes:6, genres:["Drama","Sci-Fi"], synopsis:"Pria yang bangun dari hibernasi mendapati dunia dilanda wabah yang nyaris memusnahkan populasi pria." },
+  { id:"owarinoseraph2", title:"Seraph of the End: Nagoya Battle", episodes:12, genres:["Action","Fantasy","Horror"], synopsis:"Kelanjutan pertempuran manusia dan vampir di kota Nagoya yang telah dikuasai bangsawan darah." },
+  { id:"classroomcrisisanime", title:"Classroom Crisis", episodes:13, genres:["Drama","Sci-Fi"], synopsis:"Siswa divisi pengembangan luar angkasa menghadapi konspirasi perusahaan yang melibatkan keluarganya sendiri." },
+];
+
+const ANIME_LIBRARY_ALL = [...ANIME_LIBRARY, ...ANIME_LIBRARY_2, ...ANIME_LIBRARY_3];
+
+// Daftar New Update musim sebelumnya (tetap bisa dicari & ditonton)
+const OLD_UPDATES = [
+  { id:"mushoku-s3", title:"Mushoku Tensei: Jobless Reincarnation S3", episodes:"Ongoing", genres:["Isekai","Fantasy","Drama"], synopsis:"Musim ketiga petualangan Rudeus di dunia baru setelah reinkarnasi, mulai tayang 4 Juli 2026." },
+  { id:"op-heroines", title:"One Piece: Heroines", episodes:"Ongoing", genres:["Action","Adventure","Comedy"], synopsis:"Spin-off One Piece yang menyoroti sisi lain karakter perempuan ikonik seperti Nami dan Nico Robin, tayang 5 Juli 2026." },
+  { id:"bleach-calamity", title:"Bleach: Thousand-Year Blood War – The Calamity", episodes:10, genres:["Action","Supernatural"], synopsis:"Babak final perang seribu tahun antara Soul Society dan Quincy." },
+  { id:"grandblue-s3", title:"Grand Blue Dreaming Season 3", episodes:"Ongoing", genres:["Comedy","Slice of Life"], synopsis:"Kembalinya keseruan diving dan kekonyolan mahasiswa di kota pesisir." },
+  { id:"bungo-wan-s2", title:"Bungo Stray Dogs WAN! Season 2", episodes:"Ongoing", genres:["Comedy"], synopsis:"Versi chibi-komedi dari karakter Bungo Stray Dogs, musim kedua mulai 2 Juli 2026." },
+  { id:"ghost-in-shell-2026", title:"The Ghost in the Shell", episodes:"Ongoing", genres:["Sci-Fi","Action","Mystery"], synopsis:"Adaptasi baru manga cyberpunk legendaris karya Masamune Shirow, tayang 7 Juli 2026." },
+  { id:"hanakimi-s2", title:"Hana-Kimi Season 2", episodes:"Ongoing", genres:["Comedy","Romance","School"], synopsis:"Musim kedua kisah cinta di asrama sekolah khusus putra, tayang mulai 1 Juli 2026." },
+];
+
+// Anime yang sedang tayang per Desember 2026 — untuk bagian "New Update"
+const NEW_UPDATES = [
+  { id:"black-clover-s2", day:6, title:"Black Clover Season 2", episodes:"Ongoing", genres:["Action","Comedy","Fantasy"], synopsis:"Asta berjuang membebaskan para kapten Magic Knights dari cengkeraman Dark Triad. Tayang sejak 3 Oktober 2026." },
+  { id:"rayearth-2026", day:3, title:"Magic Knight Rayearth (2026)", episodes:"Ongoing", genres:["Adventure","Fantasy","Mahou Shoujo"], synopsis:"Hikaru, Umi, dan Fuu dipanggil ke dunia Cephiro untuk menjadi Magic Knights. Paruh kedua mulai 6 Januari 2027." },
+  { id:"dbs-beerus", day:0, title:"Dragon Ball Super: Beerus", episodes:"Ongoing", genres:["Action","Martial Arts"], synopsis:"Dewa Penghancur Beerus terbangun dan mencari Super Saiyan God. Tayang sejak 11 Oktober 2026." },
+  { id:"suikoden-2026", day:6, title:"Suikoden", episodes:"Ongoing", genres:["Adventure","Fantasy","Military"], synopsis:"Dua sahabat, Riou dan Jowy, terseret perang yang membuat mereka berhadapan. Berlanjut hingga 2027." },
+  { id:"devils-crest", day:5, title:"Devils' Crest", episodes:"Ongoing", genres:["Sci-Fi","Survival","Video Game"], synopsis:"Game virtual reality mulai menyatu dengan dunia nyata. Karya Reki Kawahara, tayang sejak 6 November 2026." },
+  { id:"red-river", day:3, title:"Red River", episodes:"Ongoing", genres:["Adventure","Fantasy","Romance"], synopsis:"Yuri terseret ke Kekaisaran Het kuno dan terjebak dalam perebutan takhta." },
+  { id:"marronnier-knights", day:6, title:"The Seven Knights of the Marronnier Kingdom", episodes:"Ongoing", genres:["Adventure","Fantasy"], synopsis:"Tujuh bersaudara ksatria diutus ke tujuh kerajaan tetangga. Tayang sejak 3 Oktober 2026." },
+  { id:"psyren", day:1, title:"PSYREN", episodes:"Ongoing", genres:["Action","Sci-Fi"], synopsis:"Ageha terseret ke permainan berbahaya saat mencari teman masa kecilnya yang hilang." },
+  { id:"nia-liston", day:2, title:"Nia Liston: The Merciless Maiden", episodes:"Ongoing", genres:["Action","Fantasy"], synopsis:"Seorang pendekar hebat terlahir kembali sebagai gadis bangsawan yang sakit-sakitan." },
+  { id:"welsh-shedar", day:4, title:"Welsh & Shedar", episodes:"Ongoing", genres:["Adventure","Fantasy"], synopsis:"Seorang pemuda yang gemar memasak dan seorang pangeran berpetualang bersama." },
+  { id:"star-detective-precure", day:0, title:"Star Detective Precure!", episodes:"Ongoing", genres:["Mahou Shoujo","Detective"], synopsis:"Anna terlempar ke tahun 1999 dan menjadi detektif Precure." },
+  { id:"detective-conan-ongoing", day:6, title:"Detective Conan", episodes:"Ongoing", genres:["Mystery","Crime"], synopsis:"Detektif SMA yang tubuhnya mengecil terus memecahkan kasus sebagai Conan." },
+];
+
+const ALL_ANIME = [...ANIME_LIBRARY_ALL, ...OLD_UPDATES, ...NEW_UPDATES];
+
+function findAnime(id){ return ALL_ANIME.find(a => a.id === id); }
+
+</script>
+<style>
+/* sebelum poster muncul: hitam polos tanpa tulisan */
+.anime-cover{ font-size:0 !important; }
+.anime-cover:not([style*="url("]){ background:#000 !important; }
+.hero-slide:not([style*="url("]), .detail-banner:not([style*="url("]){ background:#000 !important; }
+</style>
+</head>
+<body>
+  <div class="fog-layer"><div class="fog-blob b1"></div><div class="fog-blob b2"></div><div class="fog-blob b3"></div></div>
+
+  <div class="app-shell">
+    <header class="container topbar">
+      <div class="brand">Neko<span>Steam</span></div>
+      <nav>
+        <a href="home.html">Beranda</a>
+        <a href="new-update.html">New Update</a>
+        <a href="search.html">Cari</a>
+        <a href="history.html" class="active">Riwayat</a>
+        <a href="profile.html">Profil</a>
+      </nav>
+    </header>
+
+    <main class="container">
+      <div class="section">
+        <div class="section-head"><h2>Riwayat Tontonan</h2></div>
+        <div class="anime-grid" id="history-grid"></div>
+        <div id="empty-state" style="display:none; text-align:center; padding:60px 20px;">
+          <p class="text-dim">Kamu belum menonton apa pun. Yuk mulai jelajahi anime!</p>
+          <a href="home.html" class="btn btn-primary mt-16">Ke Beranda</a>
+        </div>
+      </div>
+    </main>
+
+    <nav class="bottom-nav">
+      <a href="home.html"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9h14v-9"/></svg>Beranda</a>
+      <a href="new-update.html"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.6 5.8 6.2.6-4.7 4.2 1.4 6.2L12 16.2l-5.5 3.1 1.4-6.2-4.7-4.2 6.2-.6z"/></svg>New Update</a>
+      <a href="search.html"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Cari</a>
+      <a href="history.html" class="active"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Riwayat</a>
+      <a href="profile.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>Profil</a>
+    </nav>
+
+    <a href="chat.html" class="chat-fab" aria-label="Live Chat" title="Live Chat">
+      <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+    </a>
+  </div>
+
+<script>
+requireLogin();
+
+function coverStyle(i){ return `background:${coverGradient(i)}`; }
+function cardHTML(a, i, ep){
+  return `
+  <a class="anime-card" href="detail.html?id=${a.id}">
+    <div class="anime-cover" style="${coverStyle(i)}"><span class="ep-badge">Ep ${ep}</span>${a.title}</div>
+    <div class="anime-meta"><p class="title">${a.title}</p><p class="genres">${a.genres.slice(0,2).join(" • ")}</p></div>
+  </a>`;
+}
+
+async function renderHistory(){
+  const u = await syncUserFromCloud();
+  const entries = Object.entries((u && u.history) || {}).reverse(); // [id, ep]
+  if (!entries.length){
+    document.getElementById("empty-state").style.display = "block";
+  } else {
+    document.getElementById("history-grid").innerHTML =
+      entries.map(([id, ep], i) => { const a = findAnime(id); return a ? cardHTML(a,i,ep||1) : ""; }).join("");
+  }
+}
+renderHistory();
+</script>
+<script src="covers.js"></script>
+<script src="navbar.js"></script>
+</body>
+</html>

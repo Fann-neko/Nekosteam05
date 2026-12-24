@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NekoSteam</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap');
+
+:root{
+  --bg-0:#0a0616;
+  --bg-1:#120a24;
+  --pink:#ff2e9a;
+  --pink-dim:#ff2e9a55;
+  --cyan:#22e5ff;
+  --cyan-dim:#22e5ff55;
+  --violet:#7b3fe4;
+  --ink:#f1ecff;
+  --ink-dim:#b7aed6;
+  --card:#160c2b;
+  --card-line:#2c1c4a;
+  --radius:16px;
+  --font-display:'Baloo 2', system-ui, sans-serif;
+  --font-body:'Inter', system-ui, sans-serif;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg-0);
+  color:var(--ink);
+  font-family:var(--font-body);
+  min-height:100vh;
+  overflow-x:hidden;
+  position:relative;
+}
+
+/* ---------- Fog / ambient background ---------- */
+.fog-layer{
+  position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;
+}
+.fog-blob{
+  position:absolute; border-radius:50%; filter:blur(80px); opacity:.35;
+  animation:drift 22s ease-in-out infinite alternate;
+}
+.fog-blob.b1{ width:420px; height:420px; background:var(--pink); top:-10%; left:-8%; }
+.fog-blob.b2{ width:380px; height:380px; background:var(--cyan); bottom:-12%; right:-6%; animation-duration:26s; }
+.fog-blob.b3{ width:300px; height:300px; background:var(--violet); top:40%; left:60%; animation-duration:30s; }
+@keyframes drift{
+  0%{ transform:translate(0,0) scale(1); }
+  100%{ transform:translate(40px,60px) scale(1.15); }
+}
+
+/* ---------- Layout helpers ---------- */
+.app-shell{ position:relative; z-index:1; min-height:100vh; display:flex; flex-direction:column; }
+.container{ width:100%; max-width:1180px; margin:0 auto; padding:0 20px; }
+
+h1,h2,h3,.brand{ font-family:var(--font-display); }
+
+.glow-text{
+  text-shadow:0 0 8px var(--pink-dim), 0 0 20px var(--pink-dim);
+}
+
+/* ---------- Buttons ---------- */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  padding:12px 22px; border-radius:999px; border:1px solid var(--card-line);
+  background:var(--card); color:var(--ink); font-weight:600; cursor:pointer;
+  font-family:var(--font-body); font-size:.95rem; transition:.2s ease;
+  text-decoration:none;
+}
+.btn:hover{ transform:translateY(-2px); }
+.btn-primary{
+  background:linear-gradient(135deg,var(--pink),var(--violet));
+  border:none; box-shadow:0 0 18px var(--pink-dim);
+}
+.btn-primary:hover{ box-shadow:0 0 28px var(--pink); }
+.btn-outline{ background:transparent; border:1px solid var(--cyan-dim); color:var(--cyan); }
+.btn-outline:hover{ box-shadow:0 0 16px var(--cyan-dim); }
+.btn-google{
+  background:#fff; color:#1f1f1f; border:none; font-weight:700;
+}
+.btn-google img{ width:20px; height:20px; }
+
+/* ---------- Top nav (desktop) ---------- */
+.topbar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 0;
+}
+.topbar .brand{ font-size:1.4rem; font-weight:800; color:var(--ink); }
+.topbar .brand span{ color:var(--pink); }
+.topbar nav{ display:flex; gap:28px; }
+.topbar nav a{
+  color:var(--ink-dim); text-decoration:none; font-weight:600; font-size:.92rem;
+  padding:6px 2px; border-bottom:2px solid transparent; transition:.2s;
+}
+.topbar nav a.active, .topbar nav a:hover{ color:var(--ink); border-color:var(--pink); }
+
+/* ---------- Bottom nav (mobile) ---------- */
+.bottom-nav{
+  position:fixed; bottom:0; left:0; right:0; z-index:20;
+  background:rgba(10,6,22,.92); backdrop-filter:blur(10px);
+  border-top:1px solid var(--card-line);
+  display:flex; justify-content:space-around; padding:10px 4px 14px;
+}
+.bottom-nav a{
+  color:var(--ink-dim); text-decoration:none; font-size:.66rem; font-weight:600;
+  display:flex; flex-direction:column; align-items:center; gap:4px; flex:1; text-align:center;
+}
+.bottom-nav a.active{ color:var(--pink); }
+.bottom-nav svg{ width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.8; }
+.bottom-nav a[href="new-update.html"] svg{ fill:currentColor; stroke:none; }
+
+/* ---------- Floating chat button ---------- */
+.chat-fab{
+  position:fixed; right:18px; bottom:88px; z-index:25;
+  width:54px; height:54px; border-radius:50%;
+  background:linear-gradient(135deg,var(--pink),var(--violet));
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 4px 18px var(--pink-dim); text-decoration:none; color:#fff;
+}
+.chat-fab svg{ width:24px; height:24px; stroke:#fff; fill:none; stroke-width:2; }
+@media(min-width:900px){ .chat-fab{ bottom:26px; } }
+
+main{ flex:1; padding-bottom:90px; }
+
+/* ---------- Section headers ---------- */
+.section{ margin:34px 0; }
+.section-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.section-head h2{ font-size:1.15rem; margin:0; }
+.section-head .see-all{ font-size:.82rem; color:var(--cyan); text-decoration:none; font-weight:600; }
+.badge-live{
+  display:inline-flex; align-items:center; gap:6px; font-size:.68rem; font-weight:700;
+  color:#ff5f8f; background:#ff2e9a22; border:1px solid var(--pink-dim);
+  padding:3px 10px; border-radius:999px; margin-left:10px; vertical-align:middle;
+}
+.badge-live .dot{ width:6px; height:6px; border-radius:50%; background:#ff5f8f; animation:pulse 1.4s infinite; }
+@keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:.3;} }
+
+/* ---------- Carousel (hero banner) ---------- */
+.hero-carousel{ position:relative; border-radius:20px; overflow:hidden; height:260px; margin-top:10px;
+  border:1px solid var(--card-line); }
+.hero-slide{
+  position:absolute; inset:0; display:flex; align-items:flex-end; padding:26px;
+  opacity:0; transition:opacity .6s ease; background-size:cover; background-position:center;
+}
+.hero-slide::before{
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(0deg, rgba(10,6,22,.95), rgba(10,6,22,.15));
+}
+.hero-slide.active{ opacity:1; }
+.hero-slide .hero-info{ position:relative; z-index:1; }
+.hero-slide .hero-genre{ color:var(--cyan); font-size:.75rem; font-weight:700; letter-spacing:.06em; }
+.hero-slide h2{ margin:4px 0; font-size:1.5rem; }
+.hero-slide p{ margin:0 0 12px; color:var(--ink-dim); font-size:.85rem; max-width:70%; }
+.hero-dots{ position:absolute; bottom:14px; right:20px; z-index:2; display:flex; gap:6px; }
+.hero-dots span{ width:7px; height:7px; border-radius:50%; background:#ffffff44; cursor:pointer; }
+.hero-dots span.active{ background:var(--pink); box-shadow:0 0 8px var(--pink); }
+
+/* ---------- Anime grid & cards ---------- */
+.anime-row{ display:flex; gap:14px; overflow-x:auto; padding-bottom:8px; scrollbar-width:none; }
+.anime-row::-webkit-scrollbar{ display:none; }
+.anime-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:16px; }
+
+.anime-card{
+  flex:0 0 140px; background:var(--card); border:1px solid var(--card-line); border-radius:14px;
+  overflow:hidden; text-decoration:none; color:var(--ink); transition:.2s ease; position:relative;
+}
+.anime-card:hover{ transform:translateY(-4px); box-shadow:0 8px 24px #00000060,0 0 0 1px var(--pink-dim); }
+.anime-cover{
+  height:190px; display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-display); font-weight:700; font-size:1rem; text-align:center; padding:10px;
+  color:#fff; position:relative;
+}
+.anime-cover .ep-badge{
+  position:absolute; top:8px; right:8px; background:#000000aa; font-size:.62rem; font-weight:700;
+  padding:3px 7px; border-radius:6px; font-family:var(--font-body);
+}
+.anime-cover .new-badge{
+  position:absolute; top:8px; left:8px; background:var(--pink); font-size:.6rem; font-weight:800;
+  padding:3px 7px; border-radius:6px; font-family:var(--font-body); letter-spacing:.04em;
+}
+.anime-meta{ padding:9px 10px 11px; }
+.anime-meta .title{ font-size:.82rem; font-weight:700; line-height:1.25; margin:0 0 4px;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.anime-meta .genres{ font-size:.66rem; color:var(--ink-dim); }
+
+/* ---------- Genre chips ---------- */
+.genre-chips{ display:flex; flex-wrap:wrap; gap:10px; }
+.genre-chip{
+  border:1px solid var(--card-line); color:var(--ink-dim); font-size:.78rem; font-weight:600;
+  padding:8px 16px; border-radius:999px; background:var(--card); cursor:pointer; transition:.2s;
+}
+.genre-chip:hover{ border-color:var(--cyan); color:var(--cyan); }
+
+/* ---------- Forms ---------- */
+.auth-card{
+  max-width:400px; margin:0 auto; background:var(--card); border:1px solid var(--card-line);
+  border-radius:20px; padding:32px 28px; text-align:center; box-shadow:0 0 40px #00000055;
+}
+
+/* ---------- Utility ---------- */
+.center-screen{ min-height:100vh; display:flex; align-items:center; justify-content:center; flex-direction:column; }
+.text-dim{ color:var(--ink-dim); }
+.mt-8{ margin-top:8px;} .mt-16{margin-top:16px;} .mt-24{margin-top:24px;}
+@media(min-width:900px){ .bottom-nav{ display:none; } main{ padding-bottom:20px; } }
+@media(max-width:899px){ .topbar nav{ display:none; } }
+
+</style>
+<style>
+  .intro-screen{ position:relative; z-index:1; min-height:100vh; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center; }
+  .logo-mark{
+    width:110px; height:110px; border-radius:28px; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(135deg,var(--pink),var(--violet));
+    box-shadow:0 0 40px var(--pink-dim), 0 0 80px var(--cyan-dim);
+    font-family:var(--font-display); font-size:2.4rem; font-weight:800; color:#fff;
+    opacity:0; transform:scale(.6);
+    animation:popIn .8s cubic-bezier(.2,1.4,.4,1) forwards .2s;
+  }
+  @keyframes popIn{ to{ opacity:1; transform:scale(1); } }
+  .brand-title{
+    font-family:var(--font-display); font-size:2.3rem; font-weight:800; margin:22px 0 4px;
+    opacity:0; transform:translateY(12px); animation:riseIn .7s ease forwards 1s;
+  }
+  .brand-title span{ color:var(--pink); }
+  .tagline{
+    color:var(--ink-dim); font-size:.9rem; letter-spacing:.08em; text-transform:uppercase;
+    opacity:0; transform:translateY(12px); animation:riseIn .7s ease forwards 1.3s;
+  }
+  @keyframes riseIn{ to{ opacity:1; transform:translateY(0); } }
+  .loading-bar{
+    width:180px; height:4px; border-radius:99px; background:#2c1c4a; margin-top:34px; overflow:hidden;
+    opacity:0; animation:riseIn .5s ease forwards 1.6s;
+  }
+  .loading-bar i{
+    display:block; height:100%; width:0%; border-radius:99px;
+    background:linear-gradient(90deg,var(--pink),var(--cyan));
+    animation:load 1.6s ease forwards 1.8s;
+  }
+  @keyframes load{ to{ width:100%; } }
+</style>
+</head>
+<body>
+  <div class="fog-layer">
+    <div class="fog-blob b1"></div>
+    <div class="fog-blob b2"></div>
+    <div class="fog-blob b3"></div>
+  </div>
+
+  <div class="intro-screen">
+    <div class="logo-mark">猫</div>
+    <h1 class="brand-title">Neko<span>Steam</span></h1>
+    <p class="tagline">Streaming Anime Tanpa Batas</p>
+    <div class="loading-bar"><i></i></div>
+  </div>
+
+  <script>
+    setTimeout(() => {
+      window.location.href = "notice.html";
+    }, 3400);
+  </script>
+</body>
+</html>

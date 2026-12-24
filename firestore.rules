@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Data akun pengguna (level, exp, riwayat, rating, avatar, banner, waktu nonton).
+    // Semua pengguna login boleh BACA (supaya bisa lihat profil orang lain & tampilkan
+    // nama/foto di chat/komentar), tapi hanya PEMILIK akun yang boleh menulis datanya sendiri.
+    match /users/{uid} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Sistem follow: tiap dokumen mewakili 1 hubungan follow, id = "{followerUid}_{followingUid}".
+    // Siapapun boleh baca (untuk hitung jumlah pengikut), tapi orang cuma boleh
+    // membuat/menghapus dokumen follownya SENDIRI (tidak bisa follow atas nama orang lain).
+    match /follows/{followId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.followerUid;
+      allow delete: if request.auth != null && request.auth.uid == resource.data.followerUid;
+    }
+
+    // Komentar per-anime — publik: semua pengguna login boleh baca & menambah komentar
+    match /comments/{animeId} {
+      allow read, write: if request.auth != null;
+    }
+
+    // Live chat umum — semua pengguna login boleh baca & kirim pesan
+    match /global_chat/{message} {
+      allow read, create: if request.auth != null;
+      // hapus hanya untuk pesan berumur lebih dari 24 jam (atau oleh admin)
+      allow delete: if request.auth != null && (
+        resource.data.timestamp < request.time - duration.value(24, 'h')
+        || request.auth.token.email == "bosraja79@gmail.com");
+    }
+
+    // Database anime — semua pengguna login boleh BACA (realtime),
+    // tapi hanya akun admin (kamu) yang boleh menambah/mengubah/menghapus.
+    // GANTI email di bawah dengan email Google akun admin kamu.
+    match /anime/{animeId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.token.email == "bosraja79@gmail.com";
+    }
+  }
+}

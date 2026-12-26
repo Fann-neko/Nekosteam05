@@ -1,10 +1,15 @@
-// Vercel catch-all adapter. Normalize both /api/foo and stripped /foo paths
-// before passing the request to the bundled Express API.
 const app = require("../otakudesu-api-main");
-app.use((req, res, next) => {
-  if (req.url !== "/" && !req.url.startsWith("/api/")) {
-    req.url = "/api" + (req.url.startsWith("/") ? req.url : "/" + req.url);
+
+module.exports = (req, res) => {
+  const originalUrl = req.url;
+
+  if (!originalUrl.startsWith("/api/")) {
+    req.url = "/api" + (
+      originalUrl.startsWith("/")
+        ? originalUrl
+        : "/" + originalUrl
+    );
   }
-  next();
-});
-module.exports = app;
+
+  return app(req, res);
+};
